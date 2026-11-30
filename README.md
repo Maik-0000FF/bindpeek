@@ -64,6 +64,13 @@ shortcut still fires when you complete it.
 > without it, bindpeek says so and stops instead of
 > coming up as an ordinary window. `--list` works anywhere.
 
+## Fork development
+
+This fork adds an experimental, standalone Konsole saved-shortcut reader.
+It is **not yet connected to the overlay** and does not list all app shortcuts.
+See [Fork development notes](docs/FORK-NOTES.md) for the changes and status,
+and [the first-step test guide](docs/APP-SHORTCUTS-STEP1.md) to try it.
+
 ## Documentation
 
 - **[Quick Start](#quick-start)**
