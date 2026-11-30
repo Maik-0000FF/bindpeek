@@ -256,6 +256,12 @@ private slots:
     void kdeHandlesThePlusKey();
     void kdeReportsMissingFile();
     void kdeConvertsLiveKeys();
+    void kdeLiveSplitsSeveralKeys();
+    void kdeLiveSortsDeterministically();
+    void kdeLiveBareMetaIsTheKey();
+    void kdeLiveMatchesFileSpelling();
+    void kdeFallsBackWhenServiceMissing();
+    void kdeFallbackReportsMissingFile();
 #endif
 
     // --- Hyprland ---------------------------------------------------------
@@ -1093,6 +1099,116 @@ void TestSources::kdeConvertsLiveKeys() {
              QStringLiteral("Lock Session"));
     QCOMPARE(groupOf(binds, QStringLiteral("CTRL+F9")),
              QStringLiteral("ksmserver"));
+}
+
+// Shorthand for the live tests: one action in component "kwin".
+static KdeLiveShortcut liveAction(const QString &action, QList<int> keys) {
+    return {action, action, QStringLiteral("kwin"), QStringLiteral("KWin"),
+            std::move(keys)};
+}
+
+void TestSources::kdeLiveSplitsSeveralKeys() {
+    // One action with two keys is two binds with the same description, the
+    // same way the file reader treats "Ctrl+F9\tMeta+F9".
+    const int ctrlF9 = (Qt::ControlModifier | Qt::Key_F9).toCombined();
+    const int metaF9 = (Qt::MetaModifier | Qt::Key_F9).toCombined();
+    int invalid = 0;
+    const QList<Bind> binds = kdeBindsFromLive(
+        {liveAction(QStringLiteral("Overview"), {ctrlF9, metaF9})}, &invalid);
+
+    QCOMPARE(binds.size(), 2);
+    QCOMPARE(descriptionOf(binds, QStringLiteral("CTRL+F9")),
+             QStringLiteral("Overview"));
+    QCOMPARE(descriptionOf(binds, QStringLiteral("SUPER+F9")),
+             QStringLiteral("Overview"));
+}
+
+void TestSources::kdeLiveSortsDeterministically() {
+    // The service answers in no fixed order; the panel must not reshuffle
+    // between two openings.
+    const int key = (Qt::MetaModifier | Qt::Key_A).toCombined();
+    KdeLiveShortcut zeta = liveAction(QStringLiteral("Zeta"), {key});
+    KdeLiveShortcut alpha = liveAction(QStringLiteral("Alpha"), {key});
+    KdeLiveShortcut other = liveAction(QStringLiteral("Middle"), {key});
+    other.componentId = QStringLiteral("aaa-first-component");
+
+    int invalid = 0;
+    const QList<Bind> forward =
+        kdeBindsFromLive({zeta, alpha, other}, &invalid);
+    const QList<Bind> backward =
+        kdeBindsFromLive({other, alpha, zeta}, &invalid);
+
+    QCOMPARE(forward.size(), 3);
+    for (qsizetype i = 0; i < forward.size(); ++i) {
+        QCOMPARE(forward.at(i).description, backward.at(i).description);
+    }
+    // Component first, then action name.
+    QCOMPARE(forward.at(0).description, QStringLiteral("Middle"));
+    QCOMPARE(forward.at(1).description, QStringLiteral("Alpha"));
+    QCOMPARE(forward.at(2).description, QStringLiteral("Zeta"));
+}
+
+void TestSources::kdeLiveBareMetaIsTheKey() {
+    // The launcher is bound to Meta alone. It must come out as the key
+    // "SUPER" with no modifiers, as it does from the file.
+    int invalid = 0;
+    const QList<Bind> binds = kdeBindsFromLive(
+        {liveAction(QStringLiteral("Launcher"), {Qt::Key_Meta})}, &invalid);
+
+    QCOMPARE(binds.size(), 1);
+    QCOMPARE(binds.at(0).key, QStringLiteral("SUPER"));
+    QVERIFY(binds.at(0).modifiers.isEmpty());
+}
+
+void TestSources::kdeLiveMatchesFileSpelling() {
+    // Live and file must spell the same shortcut identically, or switching
+    // between them would change what the panel shows.
+    const int metaPlus = (Qt::MetaModifier | Qt::Key_Plus).toCombined();
+    const int metaAltL =
+        (Qt::MetaModifier | Qt::AltModifier | Qt::Key_L).toCombined();
+    const int shiftVolumeDown =
+        (Qt::ShiftModifier | Qt::Key_VolumeDown).toCombined();
+    const int volumeUp = QKeyCombination(Qt::Key_VolumeUp).toCombined();
+    int invalid = 0;
+    const QList<Bind> live = kdeBindsFromLive(
+        {liveAction(QStringLiteral("a"), {metaPlus, metaAltL}),
+         liveAction(QStringLiteral("b"), {shiftVolumeDown, volumeUp})},
+        &invalid);
+
+    SourceKde file(sample(QStringLiteral("kglobalshortcutsrc")));
+    QString error;
+    const QList<Bind> fromFile = file.read(&error);
+
+    for (const QString &text :
+         {QStringLiteral("SUPER+Plus"), QStringLiteral("SUPER+ALT+L"),
+          QStringLiteral("SHIFT+Volume Down"), QStringLiteral("Volume Up")}) {
+        QVERIFY2(find(live, text) != nullptr, qPrintable(text));
+        QVERIFY2(find(fromFile, text) != nullptr, qPrintable(text));
+    }
+    QCOMPARE(invalid, 0);
+}
+
+void TestSources::kdeFallsBackWhenServiceMissing() {
+    // A service name nobody owns: the live call fails (or there is no bus at
+    // all), and the file has to answer, with a note saying so.
+    const QString path = sample(QStringLiteral("kglobalshortcutsrc"));
+    SourceKde source(path, QStringLiteral("org.bindpeek.test.nobody"));
+    QString error;
+    const QList<Bind> binds = source.read(&error);
+
+    QCOMPARE(binds.size(), 13);
+    QVERIFY(error.contains(path));
+}
+
+void TestSources::kdeFallbackReportsMissingFile() {
+    // Neither service nor file: nothing to show, and a message, not a crash.
+    SourceKde source(sample(QStringLiteral("does-not-exist")),
+                     QStringLiteral("org.bindpeek.test.nobody"));
+    QString error;
+    const QList<Bind> binds = source.read(&error);
+
+    QVERIFY(binds.isEmpty());
+    QVERIFY(error.contains(QStringLiteral("not found")));
 }
 
 #endif // BINDPEEK_WITH_KDE

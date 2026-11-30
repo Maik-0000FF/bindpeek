@@ -27,7 +27,9 @@ class SourceKde : public Source {
 public:
     // Without a path: live service, then the default file (see
     // defaultPath()). With a path: exactly that file, never the service.
-    explicit SourceKde(QString path = QString());
+    // `service` overrides the D-Bus name asked, and forces the live attempt
+    // even with a path; tests use it to reach the fallback.
+    explicit SourceKde(QString path = QString(), QString service = QString());
 
     QString name() const override;
     QList<Bind> read(QString *error) const override;
@@ -39,7 +41,7 @@ private:
     QList<Bind> readFile(QString *error) const;
 
     QString m_path;
-    bool m_tryLive;
+    QString m_service; // empty: never ask the service
 };
 
 } // namespace bindpeek

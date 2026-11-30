@@ -107,13 +107,13 @@ void appendComponent(const QDBusArgument &argument,
 
 // Asks the running service for every component's shortcuts. Empty list plus
 // *problem when the service could not be asked at all.
-QList<KdeLiveShortcut> fetchLive(QString *problem) {
+QList<KdeLiveShortcut> fetchLive(const QString &service, QString *problem) {
     QList<KdeLiveShortcut> shortcuts;
     QDBusConnection bus = QDBusConnection::sessionBus();
 
     QDBusMessage listCall = QDBusMessage::createMethodCall(
-        QLatin1String(kService), QLatin1String(kServicePath),
-        QLatin1String(kServiceInterface), QStringLiteral("allComponents"));
+        service, QLatin1String(kServicePath), QLatin1String(kServiceInterface),
+        QStringLiteral("allComponents"));
     const QDBusReply<QList<QDBusObjectPath>> components =
         bus.call(listCall, QDBus::Block, kCallTimeoutMs);
     if (!components.isValid()) {
@@ -123,8 +123,7 @@ QList<KdeLiveShortcut> fetchLive(QString *problem) {
 
     for (const QDBusObjectPath &component : components.value()) {
         QDBusMessage infoCall = QDBusMessage::createMethodCall(
-            QLatin1String(kService), component.path(),
-            QLatin1String(kComponentInterface),
+            service, component.path(), QLatin1String(kComponentInterface),
             QStringLiteral("allShortcutInfos"));
         const QDBusMessage reply =
             bus.call(infoCall, QDBus::Block, kCallTimeoutMs);
@@ -178,10 +177,12 @@ QList<Bind> kdeBindsFromLive(QList<KdeLiveShortcut> shortcuts, int *invalid) {
     return binds;
 }
 
-SourceKde::SourceKde(QString path)
-    // No std::move: m_tryLive reads `path` after m_path is built from it.
-    : m_path(path.isEmpty() ? defaultPath() : path), m_tryLive(path.isEmpty()) {
-}
+SourceKde::SourceKde(QString path, QString service)
+    // No std::move: m_service reads `path` after m_path is built from it.
+    : m_path(path.isEmpty() ? defaultPath() : path),
+      m_service(!service.isEmpty() ? service
+                : path.isEmpty()   ? QString::fromLatin1(kService)
+                                   : QString()) {}
 
 QString SourceKde::name() const { return QStringLiteral("KDE"); }
 
@@ -234,12 +235,12 @@ QString SourceKde::defaultPath() {
 // masks the backslash) is deliberately not reimplemented but left to KConfig:
 // it is the very library KDE writes the file with.
 QList<Bind> SourceKde::read(QString *error) const {
-    if (!m_tryLive) {
+    if (m_service.isEmpty()) {
         return readFile(error);
     }
 
     QString problem;
-    const QList<KdeLiveShortcut> live = fetchLive(&problem);
+    const QList<KdeLiveShortcut> live = fetchLive(m_service, &problem);
     if (!live.isEmpty()) {
         int invalid = 0;
         QList<Bind> binds = kdeBindsFromLive(live, &invalid);
