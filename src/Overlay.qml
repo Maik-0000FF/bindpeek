@@ -57,11 +57,11 @@ Window {
     // own would fight it.
     Binding on width {
         when: !Appearance.spanHorizontal
-        value: panel.implicitWidth
+        value: Appearance.arrangesAsKeyboard ? keyboard.implicitWidth : panel.implicitWidth
     }
     Binding on height {
         when: !Appearance.spanVertical
-        value: panel.implicitHeight
+        value: Appearance.arrangesAsKeyboard ? keyboard.implicitHeight : panel.implicitHeight
     }
 
     // The panel is measured against the output it is actually on. Under a
@@ -83,6 +83,7 @@ Window {
         // Drawn only when there is something worth looking at: the panel is
         // wanted, the surface is where it will stay, and the type has been
         // settled. Everything before that would be a stutter.
+        visible: !Appearance.arrangesAsKeyboard
         opacity: OverlayController.panelVisible && win.onItsOutput && panel.fitted ? 1 : 0
         // Told whether it is being read, which is what decides between
         // searching for a size out of sight and stepping towards one in
@@ -117,6 +118,24 @@ Window {
         heldText: OverlayController.subtitle
         message: OverlayController.message
         groups: OverlayController.groups
+    }
+
+    // The panel drawn as a keyboard instead of a list; see KeyboardPanel.qml.
+    // It has one size for every combination, so there is nothing to fit.
+    KeyboardPanel {
+        id: keyboard
+
+        anchors.fill: parent
+        visible: Appearance.arrangesAsKeyboard
+        opacity: OverlayController.panelVisible && win.onItsOutput ? 1 : 0
+        theme: theme
+        // A keyboard wants width; it takes most of the screen, up to a size
+        // where the keys stop growing usefully.
+        maxWidth: Math.min(theme.maxPanelWidth, Math.round(theme.fontSizeBody * 120))
+        heldText: OverlayController.subtitle
+        keys: OverlayController.keys
+        appName: OverlayController.appName
+        message: OverlayController.message
     }
 
     // The same panel again, off screen, against the same bound: it reads that

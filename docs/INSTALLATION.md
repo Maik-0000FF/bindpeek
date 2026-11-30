@@ -11,7 +11,7 @@ checkout; there is no binary package yet.
 ## With the script
 
 ```bash
-git clone https://github.com/Maik-0000FF/bindpeek.git
+git clone https://github.com/shlomalone/bindpeek.git
 cd bindpeek
 ./install.sh
 ```
@@ -134,7 +134,7 @@ Two separate places, so this is two excerpts rather than one file:
 
 ```nix
 # flake inputs
-bindpeek.url = "github:Maik-0000FF/bindpeek";
+bindpeek.url = "github:shlomalone/bindpeek";
 ```
 
 ```nix

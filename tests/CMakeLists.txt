@@ -21,6 +21,13 @@ target_compile_definitions(test_sources
 
 add_test(NAME sources COMMAND test_sources)
 
+# The saved shortcut overrides of KDE applications. Pure Qt Core: the files are
+# written into a temporary data home by the test itself.
+add_executable(test_kxmlgui test_kxmlgui.cpp)
+target_link_libraries(test_kxmlgui PRIVATE bindpeek_sources Qt6::Test)
+
+add_test(NAME kxmlgui COMMAND test_kxmlgui)
+
 # Reads the QML and the controller header as text, so it needs neither a
 # window nor a running session.
 add_executable(test_qml_contract test_qml_contract.cpp)
@@ -235,3 +242,36 @@ target_compile_definitions(test_command_line
 )
 
 add_test(NAME command_line COMMAND test_command_line)
+
+# Which app has focus. The class lives in the panel executable, so its source
+# is compiled in; no bus is touched, the slot is called directly. The KWin
+# script is read from the source tree to check it names the same object.
+add_executable(test_active_app
+  test_active_app.cpp
+  ${BINDPEEK_SRC_DIR}/ActiveApp.cpp
+)
+target_include_directories(test_active_app PRIVATE ${BINDPEEK_SRC_DIR})
+target_link_libraries(test_active_app PRIVATE Qt6::DBus Qt6::Test)
+target_compile_definitions(test_active_app
+  PRIVATE BINDPEEK_SRC="${BINDPEEK_SRC_DIR}"
+)
+
+add_test(NAME active_app COMMAND test_active_app)
+
+# The pure half of the in-app reader. Built only with the KDE backend, which it
+# shares its key conversion with.
+if(BINDPEEK_WITH_KDE)
+  add_executable(test_kde_app test_kde_app.cpp)
+  target_link_libraries(test_kde_app PRIVATE bindpeek_sources Qt6::Test)
+  add_test(NAME kde_app COMMAND test_kde_app)
+endif()
+
+# What each key of the keyboard panel shows for the modifiers held.
+add_executable(test_keyboard_keys test_keyboard_keys.cpp)
+target_link_libraries(test_keyboard_keys PRIVATE bindpeek_sources Qt6::Test)
+add_test(NAME keyboard_keys COMMAND test_keyboard_keys)
+
+# Documented default packs and micro's bindings.json laid over them.
+add_executable(test_shortcut_pack test_shortcut_pack.cpp)
+target_link_libraries(test_shortcut_pack PRIVATE bindpeek_sources Qt6::Test)
+add_test(NAME shortcut_pack COMMAND test_shortcut_pack)

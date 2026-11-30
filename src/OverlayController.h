@@ -9,7 +9,9 @@
 #include <QStringList>
 #include <QTimer>
 #include <QVariantList>
+#include <QVariantMap>
 
+#include <functional>
 #include <memory>
 
 namespace bindpeek {
@@ -37,6 +39,11 @@ class OverlayController : public QObject {
     // What each further modifier would still reach, for the footer.
     Q_PROPERTY(QVariantList continuations READ continuations NOTIFY viewChanged)
     Q_PROPERTY(QString message READ message NOTIFY viewChanged)
+    // For the keyboard panel: what each key does with exactly the held
+    // modifiers, keyed by key; see keyboardKeys().
+    Q_PROPERTY(QVariantMap keys READ keys NOTIFY viewChanged)
+    // The heading of the focused app's shortcuts, empty when there are none.
+    Q_PROPERTY(QString appName READ appName NOTIFY viewChanged)
     Q_PROPERTY(bool panelVisible READ isPanelVisible NOTIFY panelVisibleChanged)
     // Whether a panel is being got ready: a combination is held and the wait
     // before showing it is running.
@@ -60,6 +67,19 @@ public:
     // without restarting anything.
     bool reload();
 
+    // Reads the shortcuts of the app that has focus, shown first under their
+    // own heading on every reload. *note receives anything to say about them.
+    // Unset means global shortcuts only.
+    using AppBindsReader = std::function<QList<Bind>(QString *note)>;
+    void setAppBindsReader(AppBindsReader reader);
+
+    // Reads again, but only while the panel is on screen: for a change, such
+    // as the focused app, that the panel should follow while it is up.
+    void reloadIfShown();
+
+    // The global source, for asking which kind it is.
+    const Source *source() const { return m_source.get(); }
+
     // Takes changed settings while running, so the editor live saving reaches
     // the panel without a restart.
     void setShowDelayMs(int value);
@@ -80,6 +100,8 @@ public:
     QVariantList groups() const;
     QVariantList continuations() const;
     QString message() const;
+    QVariantMap keys() const;
+    QString appName() const;
     bool isPanelVisible() const;
     bool isPanelPending() const;
 
@@ -108,6 +130,11 @@ private:
     void rebuildContinuations(const QList<Bind> &visible);
 
     std::unique_ptr<Source> m_source;
+    AppBindsReader m_appBindsReader;
+    // The first this many of m_binds are the focused app's.
+    qsizetype m_appBindCount = 0;
+    QString m_appName;
+    QVariantMap m_keys;
     QList<Bind> m_binds;
     QString m_message;
 

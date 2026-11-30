@@ -96,7 +96,7 @@ constexpr char kThemeDarkDefault[] = "bindpeek";
 // ones are there for anyone who finds it too much. The words themselves are in
 // Settings.h, where everything that acts on them can reach them.
 constexpr const char *kDisclosureDefault = disclosure::kSections;
-constexpr const char *kArrangementDefault = arrangement::kSource;
+constexpr const char *kArrangementDefault = arrangement::kKeyboard;
 
 // Where the content sits along the axis the panel spans: in the middle of it.
 // The panel is looked at rather than read line by line, and the middle is
@@ -336,7 +336,8 @@ QStringList Settings::knownDisclosures() {
 }
 
 QStringList Settings::knownArrangements() {
-    return {QLatin1String(arrangement::kSource),
+    return {QLatin1String(arrangement::kKeyboard),
+            QLatin1String(arrangement::kSource),
             QLatin1String(arrangement::kModifiers)};
 }
 
@@ -475,6 +476,10 @@ QString Settings::arrangement() const { return m_arrangement; }
 
 bool Settings::arrangesByModifier() const {
     return m_arrangement == QLatin1String(arrangement::kModifiers);
+}
+
+bool Settings::arrangesAsKeyboard() const {
+    return m_arrangement == QLatin1String(arrangement::kKeyboard);
 }
 
 QString Settings::alignment() const { return m_alignment; }
@@ -693,7 +698,8 @@ bool Settings::writeTemplateIfMissing(const QString &path) {
         << "# source keeps the headings the session itself uses, a section\n"
         << "# comment under mango, a submap under Hyprland, a mode under\n"
         << "# sway, an application under KDE; modifiers heads a group with\n"
-        << "# the combination its shortcuts want, nearest first.\n"
+        << "# the combination its shortcuts want, nearest first; keyboard\n"
+        << "# draws a keyboard whose keys show what they do.\n"
         // environments:end
         << kKeyArrangement << "=" << kArrangementDefault << "\n"
         << "\n"

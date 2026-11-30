@@ -1044,8 +1044,28 @@ Window {
                         // Bounded by this box rather than by the screen, so the
                         // preview stays inside the window while the real panel is
                         // measured against the display.
+                        // The keyboard arrangement, with a made-up handful
+                        // of keys in the shape the controller delivers.
+                        KeyboardPanel {
+                            anchors.centerIn: parent
+                            visible: Appearance.arrangesAsKeyboard
+                            theme: preview
+                            maxWidth: previewBox.width - ui.paddingBox * 2
+                            width: maxWidth
+                            heldText: "SUPER"
+                            appName: qsTr("This app: Example")
+                            keys: ({
+                                    "E": { global: [qsTr("File manager")] },
+                                    "L": { global: [qsTr("Lock session")] },
+                                    "T": { app: [qsTr("New tab")] },
+                                    "D": { app: [qsTr("Duplicate line")], global: [qsTr("Show desktop")] },
+                                    "↑": { global: [qsTr("Maximize window")] }
+                                })
+                        }
+
                         PanelBody {
                             anchors.centerIn: parent
+                            visible: !Appearance.arrangesAsKeyboard
                             theme: preview
                             groupsAcross: preview.groupsAcross
                             alignsAtStart: Appearance.alignsAtStart

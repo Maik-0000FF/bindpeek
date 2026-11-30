@@ -12,6 +12,8 @@
 #include "SourceHyprland.h"
 #include "WatchClient.h"
 #ifdef BINDPEEK_WITH_KDE
+#include "ActiveApp.h"
+#include "AppShortcuts.h"
 #include "SourceKde.h"
 #endif
 #include "SourceMango.h"
@@ -24,8 +26,6 @@
 #include <QDir>
 #include <QFileSystemWatcher>
 #include <QGuiApplication>
-#include <QLibraryInfo>
-#include <QLocale>
 #include <QLockFile>
 #include <QMargins>
 #include <QProcessEnvironment>
@@ -34,7 +34,6 @@
 #include <QQuickWindow>
 #include <QStandardPaths>
 #include <QTextStream>
-#include <QTranslator>
 
 #include <memory>
 
@@ -67,7 +66,6 @@ constexpr int kColumnGap = 2;
 constexpr char kIndent[] = "  ";
 
 // Base name of the translation catalogs (bindpeek_de.qm and friends).
-constexpr char kTranslationPrefix[] = "bindpeek";
 
 // The QML entry point, compiled into the binary as a resource.
 constexpr char kOverlayQml[] = "qrc:/qml/Overlay.qml";
@@ -86,6 +84,7 @@ constexpr char kOptionList[] = "list";
 constexpr char kOptionEnvironment[] = "environment";
 constexpr char kOptionSource[] = "source";
 constexpr char kOptionKeys[] = "keys";
+constexpr char kOptionApp[] = "app";
 
 // The environments this program can read, in the order they are offered.
 //
@@ -139,6 +138,14 @@ QString sourceDescription() {
         "uses.");
 }
 
+QString appDescription() {
+    return QCoreApplication::translate(
+        "main", "Print what the panel shows for an app, by its desktop file "
+                "name, for example org.kde.konsole or firefox.");
+}
+
+QString appValueName() { return QCoreApplication::translate("main", "app-id"); }
+
 QString sourceValueName() {
     return QCoreApplication::translate("main", "path");
 }
@@ -169,6 +176,9 @@ constexpr ProgramOption kOptions[] = {
     {kOptionKeys, nullptr, keysDescription, true},
     {kOptionEnvironment, environmentValueName, environmentDescription, false},
     {kOptionSource, sourceValueName, sourceDescription, false},
+#ifdef BINDPEEK_WITH_KDE
+    {kOptionApp, appValueName, appDescription, true},
+#endif
 };
 
 // No option of this program may carry a name Qt takes for itself, which is
@@ -294,6 +304,41 @@ void printList(QTextStream &out, const QString &sourceName,
     }
 }
 
+// Reads the source once and prints it the way --list does. 1 when it gave
+// nothing.
+#ifdef BINDPEEK_WITH_KDE
+// What the panel's app section shows for one app, as a Source, so --app
+// prints exactly that: live menu and actions, saved changes, a program in the
+// terminal, and documented defaults where nothing can be asked.
+class AppSectionSource : public Source {
+public:
+    explicit AppSectionSource(QString appId) : m_appId(std::move(appId)) {}
+    QString name() const override { return m_appId; }
+    QList<Bind> read(QString *error) const override {
+        return readAppBinds(m_appId, error);
+    }
+
+private:
+    QString m_appId;
+};
+#endif
+
+int printSource(const Source &source, QTextStream &out, QTextStream &err) {
+    QString error;
+    const QList<Bind> binds = source.read(&error);
+    if (binds.isEmpty()) {
+        err << error << '\n';
+        return 1;
+    }
+    if (!error.isEmpty()) {
+        err << QCoreApplication::translate("main", "Note: %1").arg(error)
+            << '\n';
+    }
+
+    printList(out, source.name(), binds);
+    return 0;
+}
+
 // Prints the held modifiers as they change, and nothing else. A way to see
 // whether the keyboard service is reachable and whether the modifiers arrive,
 // without a display and without a compositor in the way.
@@ -357,6 +402,34 @@ std::unique_ptr<QLockFile> claimSingleInstance(QTextStream &err) {
 }
 
 // Shows the overlay and runs the event loop. Returns the process exit code.
+#ifdef BINDPEEK_WITH_KDE
+// Learns which app has focus from a script loaded into KWin, and has the
+// panel show that app's shortcuts first. Without KWin's help the panel simply
+// stays global: the app is never guessed from anything else.
+void watchActiveApp(OverlayController &controller, QTextStream &err) {
+    auto *activeApp = new ActiveApp(QCoreApplication::instance());
+    if (!activeApp->exportOnBus() || !activeApp->loadKWinScript()) {
+        err << QCoreApplication::translate(
+                   "main", "Note: could not learn the focused app from KWin; "
+                           "showing global shortcuts only.")
+            << Qt::endl;
+        return;
+    }
+    // ponytail: a killed process leaves the script in KWin until the next
+    // start unloads it; handle SIGTERM if that ever matters.
+    QObject::connect(QCoreApplication::instance(),
+                     &QCoreApplication::aboutToQuit, activeApp,
+                     &ActiveApp::unloadKWinScript);
+    // Switching windows while a modifier is held: the panel follows.
+    QObject::connect(activeApp, &ActiveApp::appIdChanged, &controller,
+                     &OverlayController::reloadIfShown);
+    controller.setAppBindsReader([activeApp](QString *note) {
+        const QString appId = activeApp->appId();
+        return appId.isEmpty() ? QList<Bind>() : readAppBinds(appId, note);
+    });
+}
+#endif
+
 int runOverlay(std::unique_ptr<Source> source, QTextStream &err) {
     // Before anything is created: on a session without wlr-layer-shell the
     // panel would come up as an ordinary window with a title bar, which looks
@@ -403,6 +476,11 @@ int runOverlay(std::unique_ptr<Source> source, QTextStream &err) {
     controller->setShowsDeeper(settings.showsDeeper());
     controller->setIgnoreLoneShift(settings.ignoreLoneShift());
     controller->setArrangesByModifier(settings.arrangesByModifier());
+#ifdef BINDPEEK_WITH_KDE
+    if (dynamic_cast<const SourceKde *>(controller->source()) != nullptr) {
+        watchActiveApp(*controller, err);
+    }
+#endif
     if (!controller->reload()) {
         err << controller->message() << QChar(QLatin1Char(0x0A));
         return 1;
@@ -506,24 +584,6 @@ int runOverlay(std::unique_ptr<Source> source, QTextStream &err) {
     return QGuiApplication::exec();
 }
 
-// Loads the catalog for the user's locale, plus Qt's own one for the strings
-// QCommandLineParser prints. A missing catalog is not an error: the source
-// strings are English and stay readable.
-void installTranslators() {
-    static QTranslator qtTranslator;
-    if (qtTranslator.load(QLocale(), QStringLiteral("qtbase"),
-                          QStringLiteral("_"),
-                          QLibraryInfo::path(QLibraryInfo::TranslationsPath))) {
-        QCoreApplication::installTranslator(&qtTranslator);
-    }
-
-    static QTranslator appTranslator;
-    if (appTranslator.load(QLocale(), QLatin1String(kTranslationPrefix),
-                           QStringLiteral("_"), QStringLiteral(":/i18n"))) {
-        QCoreApplication::installTranslator(&appTranslator);
-    }
-}
-
 } // namespace
 
 int main(int argc, char **argv) {
@@ -557,7 +617,6 @@ int main(int argc, char **argv) {
     }
 
     setApplicationIdentity();
-    installTranslators();
 
     QCommandLineParser parser;
     prepareParser(parser, applicationDescription());
@@ -571,6 +630,15 @@ int main(int argc, char **argv) {
     if (parser.isSet(QLatin1String(kOptionKeys))) {
         return runKeyWatch(out, err);
     }
+
+#ifdef BINDPEEK_WITH_KDE
+    // Needs no environment: the app is asked on the session bus directly.
+    if (parser.isSet(QLatin1String(kOptionApp))) {
+        return printSource(
+            AppSectionSource(parser.value(QLatin1String(kOptionApp))), out,
+            err);
+    }
+#endif
 
     const QLatin1String environmentOption(kOptionEnvironment);
     const QString environment = parser.isSet(environmentOption)
@@ -622,17 +690,5 @@ int main(int argc, char **argv) {
         return runOverlay(std::move(source), err);
     }
 
-    QString error;
-    const QList<Bind> binds = source->read(&error);
-    if (binds.isEmpty()) {
-        err << error << '\n';
-        return 1;
-    }
-    if (!error.isEmpty()) {
-        err << QCoreApplication::translate("main", "Note: %1").arg(error)
-            << '\n';
-    }
-
-    printList(out, source->name(), binds);
-    return 0;
+    return printSource(*source, out, err);
 }

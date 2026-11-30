@@ -1,13 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Maik-0000FF
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# The QML each program carries. Listed once and used twice: the resources bake
-# it into the binaries, and the translation catalogue is refreshed from the
-# same list. lupdate is fed a project built from the targets' sources, and QML
-# reaches a binary as a resource rather than as a source, so without naming it
-# here every qsTr() in the interface is invisible to it.
+# The QML each program carries, baked into the binaries as resources.
 set(BINDPEEK_OVERLAY_QML
   Overlay.qml
+  KeyboardPanel.qml
   FitProbe.qml
   EntryBlock.qml
   GroupCard.qml
@@ -18,6 +15,7 @@ set(BINDPEEK_OVERLAY_QML
 # both lists on purpose: the preview in the settings window is the overlay
 # panel itself, not a second copy of any of them.
 set(BINDPEEK_EDITOR_QML
+  KeyboardPanel.qml
   editor/Editor.qml
   editor/AboutDialog.qml
   editor/AlignIcon.qml
@@ -30,12 +28,6 @@ set(BINDPEEK_EDITOR_QML
   Theme.qml
 )
 
-# The union, absolute, for the translations call in the parent directory.
-set(_bindpeek_qml ${BINDPEEK_OVERLAY_QML} ${BINDPEEK_EDITOR_QML})
-list(REMOVE_DUPLICATES _bindpeek_qml)
-list(TRANSFORM _bindpeek_qml PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/")
-set(BINDPEEK_QML_SOURCES ${_bindpeek_qml} PARENT_SCOPE)
-
 # The backends live in a library of their own, so the tests can exercise them
 # without a window and without a running session.
 add_library(bindpeek_sources STATIC
@@ -45,14 +37,22 @@ add_library(bindpeek_sources STATIC
   SourceMango.cpp
   SourceHyprland.cpp
   SourceSway.cpp
+  SourceKxmlgui.cpp
+  KeyboardKeys.cpp
+  ShortcutPack.cpp
 )
 
 # The KDE backend and the library it needs, together or not at all. Anything
 # that asks whether it is there asks this one definition, so a build without it
 # cannot end up with the backend named somewhere and missing elsewhere.
 if(BINDPEEK_WITH_KDE)
-  target_sources(bindpeek_sources PRIVATE SourceKde.cpp)
-  target_link_libraries(bindpeek_sources PRIVATE KF6::ConfigCore)
+  # SourceKdeApp: in-app shortcuts a running KDE app exports on the bus.
+  target_sources(bindpeek_sources PRIVATE SourceKde.cpp SourceKdeApp.cpp
+                                          AppShortcuts.cpp)
+  # DBus: asks the running kglobalaccel. Gui: QKeySequence turns its key
+  # codes back into text.
+  target_link_libraries(bindpeek_sources PRIVATE KF6::ConfigCore Qt6::DBus
+                                                 Qt6::Gui)
   target_compile_definitions(bindpeek_sources PUBLIC BINDPEEK_WITH_KDE)
 endif()
 
@@ -78,6 +78,8 @@ add_executable(bindpeek
   SystemScheme.cpp
   OverlayController.cpp
   WatchClient.cpp
+  # Which app has focus, reported by a KWin script. Built in, not yet used.
+  ActiveApp.cpp
 )
 
 target_link_libraries(bindpeek PRIVATE
@@ -102,6 +104,19 @@ target_link_libraries(bindpeek PRIVATE
 qt_add_resources(bindpeek "qml"
   PREFIX "/qml"
   FILES ${BINDPEEK_OVERLAY_QML}
+)
+
+# The KWin script ActiveApp hands to KWin, carried in the binary like the QML.
+qt_add_resources(bindpeek "kwin"
+  PREFIX "/"
+  FILES kwin/active-app.js
+)
+
+# Documented default shortcuts of programs that cannot be asked; see
+# ShortcutPack.h. Read at run time from :/packs/<program>.json.
+qt_add_resources(bindpeek "packs"
+  PREFIX "/"
+  FILES packs/firefox.json packs/chromium.json packs/micro.json
 )
 
 install(TARGETS bindpeek RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

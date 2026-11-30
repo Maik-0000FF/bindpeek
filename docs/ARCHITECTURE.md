@@ -44,7 +44,12 @@ which makes the line a property of the build rather than a habit.
 | Path | What is in it |
 | --- | --- |
 | `src/Source.*` | What a shortcut is, how modifiers are named and ordered, how binds are grouped. The vocabulary every backend speaks |
-| `src/SourceMango.*`, `src/SourceHyprland.*`, `src/SourceSway.*`, `src/SourceKde.*` | One backend per session, each reading the place that session really uses |
+| `src/SourceMango.*`, `src/SourceHyprland.*`, `src/SourceSway.*`, `src/SourceKde.*` | One backend per session, each reading the place that session really uses. `SourceKde` asks the running `kglobalaccel` over D-Bus and falls back to `kglobalshortcutsrc` |
+| `src/ActiveApp.*`, `src/kwin/active-app.js` | The focused app on KDE. The script is loaded into KWin and reports each focus change to `ActiveApp` over the session bus; only calls from KWin are accepted |
+| `src/SourceKdeApp.*` | A running KDE app's shortcuts: its menu over DBusMenu plus the actions it exports. Read-only |
+| `src/SourceKxmlgui.*` | The user's saved overrides in `~/.local/share/kxmlgui5/<component>/*.rc` |
+| `src/AppShortcuts.*` | Merges the app sources under one "This app" heading, or says they are unavailable. Also behind `bindpeek --app` |
+| `src/KeyboardKeys.*`, `src/KeyboardPanel.qml` | The keyboard arrangement: which binds sit on which physical key for exactly the held modifiers, and the QML that draws them |
 | `src/Settings.*` | The settings file: reading it, the table of what every value may be, and writing the commented template |
 | `src/Compositor.*` | Whether this session can show a layer surface at all, and what to say when it cannot |
 | `src/AppInfo.*` | The one sentence that describes the program, and the two paths in the runtime directory both programs agree on |
@@ -112,7 +117,8 @@ modifier goes down
    -> the service sees it and writes eight bytes to its socket
    -> WatchClient reads them and reports it
    -> OverlayController starts the delay
-   -> delay elapses, the source is read again, the panel is shown
+   -> delay elapses, the source is read again (and, on KDE, the focused app's
+      shortcuts), the panel is shown
    -> another modifier goes down: the list narrows
    -> everything is released: the panel goes
 ```
@@ -120,6 +126,16 @@ modifier goes down
 The source is read at the last moment on purpose. It is the difference between
 a cheat sheet that shows the configuration and one that shows the configuration
 as it is right now.
+
+## The focused app
+
+On KDE, `ActiveApp` loads `src/kwin/active-app.js` into KWin when the panel
+starts and unloads it on exit. The script calls `setActiveApp` on the panel's
+bus name whenever the focus changes, and the panel keeps only the latest
+answer. Before each appearance the panel asks `AppShortcuts` for that app's
+binds, which come from `SourceKdeApp` and `SourceKxmlgui`, and places them
+before the desktop's. None of this writes to an app or the desktop: menus and
+exported actions are only read.
 
 ## The gates
 

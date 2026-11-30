@@ -339,4 +339,36 @@ QStringList splitModifiers(const QString &raw, QChar separator,
     return orderModifiers(found);
 }
 
+bool splitKdeShortcut(const QString &raw, Bind *bind) {
+    const QStringList parts = raw.split(QLatin1Char('+'), Qt::KeepEmptyParts);
+
+    // Collect the leading modifiers. Everything from the first non-modifier on
+    // is the key, joined with "+" again: that way "Meta++" survives, where the
+    // key itself is a plus sign.
+    QStringList mods;
+    int firstKeyPart = 0;
+    while (firstKeyPart < parts.size()) {
+        const QString canonical = normalizeModifier(parts.at(firstKeyPart));
+        if (canonical.isEmpty()) {
+            break;
+        }
+        mods.append(canonical);
+        ++firstKeyPart;
+    }
+
+    QString key = parts.mid(firstKeyPart).join(QLatin1Char('+'));
+    if (key.isEmpty()) {
+        // A pure modifier shortcut, for example "Meta" for the launcher. The
+        // last modifier is the key then.
+        if (mods.isEmpty()) {
+            return false;
+        }
+        key = mods.takeLast();
+    }
+
+    bind->modifiers = orderModifiers(mods);
+    bind->key = normalizeKey(key);
+    return !bind->key.isEmpty();
+}
+
 } // namespace bindpeek
