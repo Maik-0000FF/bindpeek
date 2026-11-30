@@ -78,6 +78,8 @@ add_executable(bindpeek
   SystemScheme.cpp
   OverlayController.cpp
   WatchClient.cpp
+  # Which app has focus, reported by a KWin script. Built in, not yet used.
+  ActiveApp.cpp
 )
 
 target_link_libraries(bindpeek PRIVATE
@@ -102,6 +104,12 @@ target_link_libraries(bindpeek PRIVATE
 qt_add_resources(bindpeek "qml"
   PREFIX "/qml"
   FILES ${BINDPEEK_OVERLAY_QML}
+)
+
+# The KWin script ActiveApp hands to KWin, carried in the binary like the QML.
+qt_add_resources(bindpeek "kwin"
+  PREFIX "/"
+  FILES kwin/active-app.js
 )
 
 install(TARGETS bindpeek RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
