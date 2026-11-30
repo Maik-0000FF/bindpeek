@@ -1,0 +1,357 @@
+{
+  "name": "micro",
+  "checkedVersion": "2.0.15",
+  "source": "https://github.com/zyedidia/micro/blob/master/runtime/help/defaultkeys.md",
+  "binds": [
+    {
+      "keys": "Ctrl+E",
+      "action": "CommandMode",
+      "description": "Open command prompt"
+    },
+    {
+      "keys": "Ctrl+B",
+      "action": "ShellMode",
+      "description": "Run a shell command"
+    },
+    {
+      "keys": "Shift+Up",
+      "action": "SelectUp",
+      "description": "Move and select up"
+    },
+    {
+      "keys": "Shift+Down",
+      "action": "SelectDown",
+      "description": "Move and select down"
+    },
+    {
+      "keys": "Shift+Left",
+      "action": "SelectLeft",
+      "description": "Move and select left"
+    },
+    {
+      "keys": "Shift+Right",
+      "action": "SelectRight",
+      "description": "Move and select right"
+    },
+    {
+      "keys": "Alt+Left",
+      "action": "StartOfTextToggle",
+      "description": "Move to start of line"
+    },
+    {
+      "keys": "Alt+Right",
+      "action": "EndOfLine",
+      "description": "Move to end of line"
+    },
+    {
+      "keys": "Ctrl+Left",
+      "action": "WordLeft",
+      "description": "Move cursor one word left"
+    },
+    {
+      "keys": "Ctrl+Right",
+      "action": "WordRight",
+      "description": "Move cursor one word right"
+    },
+    {
+      "keys": "Alt+{",
+      "action": "ParagraphPrevious",
+      "description": "Previous empty line or document start"
+    },
+    {
+      "keys": "Alt+}",
+      "action": "ParagraphNext",
+      "description": "Next empty line or document end"
+    },
+    {
+      "keys": "Ctrl+Home",
+      "action": "CursorStart",
+      "description": "Move to start of document"
+    },
+    {
+      "keys": "Ctrl+Up",
+      "action": "CursorStart",
+      "description": "Move to start of document"
+    },
+    {
+      "keys": "Ctrl+End",
+      "action": "CursorEnd",
+      "description": "Move to end of document"
+    },
+    {
+      "keys": "Ctrl+Down",
+      "action": "CursorEnd",
+      "description": "Move to end of document"
+    },
+    {
+      "keys": "Ctrl+L",
+      "action": "command-edit:goto",
+      "description": "Jump to a line in the file"
+    },
+    {
+      "keys": "Ctrl+W",
+      "action": "NextSplit",
+      "description": "Cycle between splits"
+    },
+    {
+      "keys": "Ctrl+T",
+      "action": "AddTab",
+      "description": "Open a new tab"
+    },
+    {
+      "keys": "Alt+,",
+      "action": "PreviousTab",
+      "description": "Previous tab"
+    },
+    {
+      "keys": "Alt+.",
+      "action": "NextTab",
+      "description": "Next tab"
+    },
+    {
+      "keys": "Ctrl+F",
+      "action": "Find",
+      "description": "Find"
+    },
+    {
+      "keys": "Ctrl+N",
+      "action": "FindNext",
+      "description": "Find next instance"
+    },
+    {
+      "keys": "Ctrl+P",
+      "action": "FindPrevious",
+      "description": "Find previous instance"
+    },
+    {
+      "keys": "Ctrl+Q",
+      "action": "Quit",
+      "description": "Close current file"
+    },
+    {
+      "keys": "Ctrl+O",
+      "action": "OpenFile",
+      "description": "Open a file"
+    },
+    {
+      "keys": "Ctrl+S",
+      "action": "Save",
+      "description": "Save current file"
+    },
+    {
+      "keys": "Ctrl+Shift+Right",
+      "action": "SelectWordRight",
+      "description": "Select word right"
+    },
+    {
+      "keys": "Ctrl+Shift+Left",
+      "action": "SelectWordLeft",
+      "description": "Select word left"
+    },
+    {
+      "keys": "Alt+Shift+Left",
+      "action": "SelectToStartOfTextToggle",
+      "description": "Select to start of line"
+    },
+    {
+      "keys": "Alt+Shift+Right",
+      "action": "SelectToEndOfLine",
+      "description": "Select to end of line"
+    },
+    {
+      "keys": "Shift+Home",
+      "action": "SelectToStartOfTextToggle",
+      "description": "Select to start of line"
+    },
+    {
+      "keys": "Shift+End",
+      "action": "SelectToEndOfLine",
+      "description": "Select to end of line"
+    },
+    {
+      "keys": "Ctrl+Shift+Up",
+      "action": "SelectToStart",
+      "description": "Select to start of file"
+    },
+    {
+      "keys": "Ctrl+Shift+Home",
+      "action": "SelectToStart",
+      "description": "Select to start of file"
+    },
+    {
+      "keys": "Ctrl+Shift+Down",
+      "action": "SelectToEnd",
+      "description": "Select to end of file"
+    },
+    {
+      "keys": "Ctrl+Shift+End",
+      "action": "SelectToEnd",
+      "description": "Select to end of file"
+    },
+    {
+      "keys": "Ctrl+X",
+      "action": "Cut",
+      "description": "Cut selected text"
+    },
+    {
+      "keys": "Ctrl+C",
+      "action": "Copy",
+      "description": "Copy selected text"
+    },
+    {
+      "keys": "Ctrl+V",
+      "action": "Paste",
+      "description": "Paste"
+    },
+    {
+      "keys": "Ctrl+K",
+      "action": "CutLine",
+      "description": "Cut current line"
+    },
+    {
+      "keys": "Ctrl+D",
+      "action": "Duplicate",
+      "description": "Duplicate current line"
+    },
+    {
+      "keys": "Ctrl+Z",
+      "action": "Undo",
+      "description": "Undo"
+    },
+    {
+      "keys": "Ctrl+Y",
+      "action": "Redo",
+      "description": "Redo"
+    },
+    {
+      "keys": "Alt+Up",
+      "action": "MoveLinesUp",
+      "description": "Move line or selection up"
+    },
+    {
+      "keys": "Alt+Down",
+      "action": "MoveLinesDown",
+      "description": "Move line or selection down"
+    },
+    {
+      "keys": "Alt+Backspace",
+      "action": "DeleteWordLeft",
+      "description": "Delete word left"
+    },
+    {
+      "keys": "Ctrl+A",
+      "action": "SelectAll",
+      "description": "Select all"
+    },
+    {
+      "keys": "Shift+Tab",
+      "action": "OutdentSelection",
+      "description": "Unindent selected text"
+    },
+    {
+      "keys": "Ctrl+U",
+      "action": "ToggleMacro",
+      "description": "Toggle macro recording"
+    },
+    {
+      "keys": "Ctrl+J",
+      "action": "PlayMacro",
+      "description": "Run latest recorded macro"
+    },
+    {
+      "keys": "Alt+N",
+      "action": "SpawnMultiCursor",
+      "description": "New cursor from selection"
+    },
+    {
+      "keys": "Alt+Shift+Up",
+      "action": "SpawnMultiCursorUp",
+      "description": "New cursor on line above"
+    },
+    {
+      "keys": "Alt+Shift+Down",
+      "action": "SpawnMultiCursorDown",
+      "description": "New cursor on line below"
+    },
+    {
+      "keys": "Alt+P",
+      "action": "RemoveMultiCursor",
+      "description": "Remove latest cursor"
+    },
+    {
+      "keys": "Alt+C",
+      "action": "RemoveAllMultiCursors",
+      "description": "Remove all multiple cursors"
+    },
+    {
+      "keys": "Alt+X",
+      "action": "SkipMultiCursor",
+      "description": "Skip multiple cursor selection"
+    },
+    {
+      "keys": "Alt+M",
+      "action": "SpawnMultiCursorSelect",
+      "description": "Cursor at start of each selected line"
+    },
+    {
+      "keys": "Ctrl+G",
+      "action": "ToggleHelp",
+      "description": "Open help file"
+    },
+    {
+      "keys": "Ctrl+R",
+      "action": "ToggleRuler",
+      "description": "Toggle line number ruler"
+    },
+    {
+      "keys": "Alt+F",
+      "action": "WordRight",
+      "description": "Next word"
+    },
+    {
+      "keys": "Alt+B",
+      "action": "WordLeft",
+      "description": "Previous word"
+    },
+    {
+      "keys": "Alt+A",
+      "action": "StartOfLine",
+      "description": "Move to start of line"
+    },
+    {
+      "keys": "Alt+E",
+      "action": "EndOfLine",
+      "description": "Move to end of line"
+    },
+    {
+      "keys": "F1",
+      "action": "ToggleHelp",
+      "description": "Open help"
+    },
+    {
+      "keys": "F2",
+      "action": "Save",
+      "description": "Save"
+    },
+    {
+      "keys": "F3",
+      "action": "Find",
+      "description": "Find"
+    },
+    {
+      "keys": "F4",
+      "action": "Quit",
+      "description": "Quit"
+    },
+    {
+      "keys": "F7",
+      "action": "Find",
+      "description": "Find"
+    },
+    {
+      "keys": "F10",
+      "action": "Quit",
+      "description": "Quit"
+    }
+  ]
+}

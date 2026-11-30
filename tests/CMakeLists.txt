@@ -270,3 +270,8 @@ endif()
 add_executable(test_keyboard_keys test_keyboard_keys.cpp)
 target_link_libraries(test_keyboard_keys PRIVATE bindpeek_sources Qt6::Test)
 add_test(NAME keyboard_keys COMMAND test_keyboard_keys)
+
+# Documented default packs and micro's bindings.json laid over them.
+add_executable(test_shortcut_pack test_shortcut_pack.cpp)
+target_link_libraries(test_shortcut_pack PRIVATE bindpeek_sources Qt6::Test)
+add_test(NAME shortcut_pack COMMAND test_shortcut_pack)

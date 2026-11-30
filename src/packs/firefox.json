@@ -1,0 +1,291 @@
+{
+  "name": "Firefox",
+  "checkedVersion": "161.0",
+  "source": "Read from the installed Firefox 161.0: browser.xhtml <key> elements and browserSets.ftl in browser/omni.ja",
+  "binds": [
+    {
+      "keys": "Ctrl+N",
+      "description": "New Window"
+    },
+    {
+      "keys": "Ctrl+T",
+      "description": "New Tab"
+    },
+    {
+      "keys": "Ctrl+L",
+      "description": "Open Location"
+    },
+    {
+      "keys": "Alt+D",
+      "description": "Focus address bar"
+    },
+    {
+      "keys": "Ctrl+K",
+      "description": "Focus search"
+    },
+    {
+      "keys": "Ctrl+O",
+      "description": "Open File"
+    },
+    {
+      "keys": "Ctrl+S",
+      "description": "Save Page As"
+    },
+    {
+      "keys": "Ctrl+P",
+      "description": "Print"
+    },
+    {
+      "keys": "Ctrl+W",
+      "description": "Close tab"
+    },
+    {
+      "keys": "Ctrl+Shift+W",
+      "description": "Close Window"
+    },
+    {
+      "keys": "Ctrl+M",
+      "description": "Mute tab"
+    },
+    {
+      "keys": "Ctrl+Z",
+      "description": "Undo"
+    },
+    {
+      "keys": "Ctrl+Shift+Z",
+      "description": "Redo"
+    },
+    {
+      "keys": "Ctrl+X",
+      "description": "Cut"
+    },
+    {
+      "keys": "Ctrl+C",
+      "description": "Copy"
+    },
+    {
+      "keys": "Ctrl+V",
+      "description": "Paste"
+    },
+    {
+      "keys": "Ctrl+A",
+      "description": "Select All"
+    },
+    {
+      "keys": "Shift+Backspace",
+      "description": "Forward"
+    },
+    {
+      "keys": "Alt+Left",
+      "description": "Back"
+    },
+    {
+      "keys": "Alt+Right",
+      "description": "Forward"
+    },
+    {
+      "keys": "Ctrl+[",
+      "description": "Back"
+    },
+    {
+      "keys": "Ctrl+]",
+      "description": "Forward"
+    },
+    {
+      "keys": "Alt+Home",
+      "description": "Home"
+    },
+    {
+      "keys": "F5",
+      "description": "Reload"
+    },
+    {
+      "keys": "Ctrl+Shift+H",
+      "description": "Manage History"
+    },
+    {
+      "keys": "Ctrl+F5",
+      "description": "Reload, skipping the cache"
+    },
+    {
+      "keys": "F11",
+      "description": "Full Screen"
+    },
+    {
+      "keys": "Ctrl+Shift+]",
+      "description": "Picture-in-Picture"
+    },
+    {
+      "keys": "Ctrl+R",
+      "description": "Reload"
+    },
+    {
+      "keys": "Ctrl+Shift+R",
+      "description": "Reload, skipping the cache"
+    },
+    {
+      "keys": "Shift+Esc",
+      "description": "Task Manager"
+    },
+    {
+      "keys": "Ctrl+U",
+      "description": "Page Source"
+    },
+    {
+      "keys": "Ctrl+I",
+      "description": "Page Info"
+    },
+    {
+      "keys": "Ctrl+F",
+      "description": "Find in Page"
+    },
+    {
+      "keys": "Ctrl+G",
+      "description": "Find Again"
+    },
+    {
+      "keys": "Ctrl+Shift+G",
+      "description": "Find previous"
+    },
+    {
+      "keys": "Ctrl+D",
+      "description": "Bookmark Current Tab"
+    },
+    {
+      "keys": "Ctrl+Shift+D",
+      "description": "Bookmark All Tabs"
+    },
+    {
+      "keys": "Ctrl+Shift+O",
+      "description": "Manage Bookmarks"
+    },
+    {
+      "keys": "Ctrl+B",
+      "description": "Bookmarks"
+    },
+    {
+      "keys": "Ctrl+Shift+B",
+      "description": "Show bookmarks toolbar"
+    },
+    {
+      "keys": "Esc",
+      "description": "Stop loading"
+    },
+    {
+      "keys": "Ctrl+Alt+X",
+      "description": "AI chatbot sidebar"
+    },
+    {
+      "keys": "Ctrl+Alt+U",
+      "description": "Synced tabs sidebar"
+    },
+    {
+      "keys": "Ctrl+Alt+Z",
+      "description": "Toggle sidebar"
+    },
+    {
+      "keys": "Ctrl+H",
+      "description": "History"
+    },
+    {
+      "keys": "Ctrl+-",
+      "description": "Zoom Out"
+    },
+    {
+      "keys": "Ctrl+Plus",
+      "description": "Zoom In"
+    },
+    {
+      "keys": "Ctrl+=",
+      "description": "Zoom in"
+    },
+    {
+      "keys": "Ctrl+0",
+      "description": "Actual Size"
+    },
+    {
+      "keys": "Ctrl+Shift+Tab",
+      "description": "Show All Tabs"
+    },
+    {
+      "keys": "Ctrl+Shift+X",
+      "description": "Switch Text Direction"
+    },
+    {
+      "keys": "Ctrl+Shift+P",
+      "description": "New Private Window"
+    },
+    {
+      "keys": "Ctrl+Shift+S",
+      "description": "Take a screenshot"
+    },
+    {
+      "keys": "Ctrl+Shift+A",
+      "description": "Search All Tabs"
+    },
+    {
+      "keys": "Ctrl+Shift+Del",
+      "description": "Clear Recent History"
+    },
+    {
+      "keys": "Ctrl+Q",
+      "description": "Quit"
+    },
+    {
+      "keys": "Ctrl+Shift+T",
+      "description": "Reopen closed tab"
+    },
+    {
+      "keys": "Ctrl+Shift+N",
+      "description": "Reopen closed window"
+    },
+    {
+      "keys": "Alt+1",
+      "description": "Go to tab 1"
+    },
+    {
+      "keys": "Alt+2",
+      "description": "Go to tab 2"
+    },
+    {
+      "keys": "Alt+3",
+      "description": "Go to tab 3"
+    },
+    {
+      "keys": "Alt+4",
+      "description": "Go to tab 4"
+    },
+    {
+      "keys": "Alt+5",
+      "description": "Go to tab 5"
+    },
+    {
+      "keys": "Alt+6",
+      "description": "Go to tab 6"
+    },
+    {
+      "keys": "Alt+7",
+      "description": "Go to tab 7"
+    },
+    {
+      "keys": "Alt+8",
+      "description": "Go to tab 8"
+    },
+    {
+      "keys": "Alt+9",
+      "description": "Go to last tab"
+    },
+    {
+      "keys": "Ctrl+J",
+      "description": "Focus search"
+    },
+    {
+      "keys": "Ctrl+Shift+Y",
+      "description": "Downloads"
+    },
+    {
+      "keys": "Ctrl+Shift+F",
+      "description": "Extensions and themes"
+    }
+  ]
+}

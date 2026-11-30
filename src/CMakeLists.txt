@@ -39,6 +39,7 @@ add_library(bindpeek_sources STATIC
   SourceSway.cpp
   SourceKxmlgui.cpp
   KeyboardKeys.cpp
+  ShortcutPack.cpp
 )
 
 # The KDE backend and the library it needs, together or not at all. Anything
@@ -109,6 +110,13 @@ qt_add_resources(bindpeek "qml"
 qt_add_resources(bindpeek "kwin"
   PREFIX "/"
   FILES kwin/active-app.js
+)
+
+# Documented default shortcuts of programs that cannot be asked; see
+# ShortcutPack.h. Read at run time from :/packs/<program>.json.
+qt_add_resources(bindpeek "packs"
+  PREFIX "/"
+  FILES packs/firefox.json packs/chromium.json packs/micro.json
 )
 
 install(TARGETS bindpeek RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

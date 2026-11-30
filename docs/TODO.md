@@ -53,8 +53,11 @@ Status: `[x]` done, `[ ]` not started, `[~]` in progress.
 
 - [ ] VS Code `keybindings.json` (JSONC, profiles); show `when` conditions
       rather than pretending they always apply
-- [ ] Browsers: versioned default packs labelled "documented default", never
+- [x] Browsers: versioned default packs labelled "documented default", never
       "configured"
+      (Firefox 161 read from its installed files; Chromium 158 and micro 2.0.15
+      from their docs; micro inside Konsole, with ~/.config/micro/bindings.json
+      laid over the defaults)
 - [ ] User-written shortcut packs for apps that cannot be read
 - [ ] Evidence label per shortcut: live, file, documented default, manual
 - [ ] Search window (separate from the hold panel)

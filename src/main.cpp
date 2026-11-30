@@ -15,7 +15,6 @@
 #include "ActiveApp.h"
 #include "AppShortcuts.h"
 #include "SourceKde.h"
-#include "SourceKdeApp.h"
 #endif
 #include "SourceMango.h"
 #include "SourceSway.h"
@@ -141,8 +140,8 @@ QString sourceDescription() {
 
 QString appDescription() {
     return QCoreApplication::translate(
-        "main", "Print the in-app shortcuts a running KDE app exports on the "
-                "session bus, for example org.kde.konsole.");
+        "main", "Print what the panel shows for an app, by its desktop file "
+                "name, for example org.kde.konsole or firefox.");
 }
 
 QString appValueName() { return QCoreApplication::translate("main", "app-id"); }
@@ -307,6 +306,23 @@ void printList(QTextStream &out, const QString &sourceName,
 
 // Reads the source once and prints it the way --list does. 1 when it gave
 // nothing.
+#ifdef BINDPEEK_WITH_KDE
+// What the panel's app section shows for one app, as a Source, so --app
+// prints exactly that: live menu and actions, saved changes, a program in the
+// terminal, and documented defaults where nothing can be asked.
+class AppSectionSource : public Source {
+public:
+    explicit AppSectionSource(QString appId) : m_appId(std::move(appId)) {}
+    QString name() const override { return m_appId; }
+    QList<Bind> read(QString *error) const override {
+        return readAppBinds(m_appId, error);
+    }
+
+private:
+    QString m_appId;
+};
+#endif
+
 int printSource(const Source &source, QTextStream &out, QTextStream &err) {
     QString error;
     const QList<Bind> binds = source.read(&error);
@@ -619,7 +635,8 @@ int main(int argc, char **argv) {
     // Needs no environment: the app is asked on the session bus directly.
     if (parser.isSet(QLatin1String(kOptionApp))) {
         return printSource(
-            SourceKdeApp(parser.value(QLatin1String(kOptionApp))), out, err);
+            AppSectionSource(parser.value(QLatin1String(kOptionApp))), out,
+            err);
     }
 #endif
 
