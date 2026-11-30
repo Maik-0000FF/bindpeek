@@ -7,7 +7,16 @@
 #include <KConfigGroup>
 
 #include <QCoreApplication>
+#include <QDBusArgument>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusObjectPath>
+#include <QDBusReply>
 #include <QDir>
+#include <QKeySequence>
+
+#include <algorithm>
+#include <tuple>
 #include <QFileInfo>
 #include <QStandardPaths>
 
@@ -67,10 +76,113 @@ bool splitShortcut(const QString &raw, Bind *bind) {
     return !bind->key.isEmpty();
 }
 
+constexpr char kService[] = "org.kde.kglobalaccel";
+constexpr char kServicePath[] = "/kglobalaccel";
+constexpr char kServiceInterface[] = "org.kde.KGlobalAccel";
+constexpr char kComponentInterface[] = "org.kde.kglobalaccel.Component";
+
+// kglobalaccel lives inside KWin and answers in milliseconds. A hung service
+// must not hold the panel back for D-Bus's default 25 seconds.
+constexpr int kCallTimeoutMs = 1000;
+
+// Reads one component's a(ssssssaiai): unique name, friendly name, component
+// unique, component friendly, context unique, context friendly, keys, defaults.
+void appendComponent(const QDBusArgument &argument,
+                     QList<KdeLiveShortcut> *out) {
+    argument.beginArray();
+    while (!argument.atEnd()) {
+        KdeLiveShortcut shortcut;
+        QString contextId;
+        QString contextName;
+        QList<int> defaultKeys;
+        argument.beginStructure();
+        argument >> shortcut.action >> shortcut.label >> shortcut.componentId >>
+            shortcut.componentName >> contextId >> contextName >>
+            shortcut.keys >> defaultKeys;
+        argument.endStructure();
+        out->append(shortcut);
+    }
+    argument.endArray();
+}
+
+// Asks the running service for every component's shortcuts. Empty list plus
+// *problem when the service could not be asked at all.
+QList<KdeLiveShortcut> fetchLive(const QString &service, QString *problem) {
+    QList<KdeLiveShortcut> shortcuts;
+    QDBusConnection bus = QDBusConnection::sessionBus();
+
+    QDBusMessage listCall = QDBusMessage::createMethodCall(
+        service, QLatin1String(kServicePath), QLatin1String(kServiceInterface),
+        QStringLiteral("allComponents"));
+    const QDBusReply<QList<QDBusObjectPath>> components =
+        bus.call(listCall, QDBus::Block, kCallTimeoutMs);
+    if (!components.isValid()) {
+        *problem = components.error().message();
+        return shortcuts;
+    }
+
+    for (const QDBusObjectPath &component : components.value()) {
+        QDBusMessage infoCall = QDBusMessage::createMethodCall(
+            service, component.path(), QLatin1String(kComponentInterface),
+            QStringLiteral("allShortcutInfos"));
+        const QDBusMessage reply =
+            bus.call(infoCall, QDBus::Block, kCallTimeoutMs);
+        if (reply.type() != QDBusMessage::ReplyMessage ||
+            reply.arguments().isEmpty()) {
+            continue; // one broken component does not hide the others
+        }
+        appendComponent(reply.arguments().constFirst().value<QDBusArgument>(),
+                        &shortcuts);
+    }
+    return shortcuts;
+}
+
 } // namespace
 
-SourceKde::SourceKde(QString path)
-    : m_path(path.isEmpty() ? defaultPath() : std::move(path)) {}
+QList<Bind> kdeBindsFromLive(QList<KdeLiveShortcut> shortcuts, int *invalid) {
+    // The service promises no order. Sorting keeps the display identical on
+    // every open, the same way the file reader sorts its groups.
+    std::sort(shortcuts.begin(), shortcuts.end(),
+              [](const KdeLiveShortcut &a, const KdeLiveShortcut &b) {
+                  return std::tie(a.componentId, a.action) <
+                         std::tie(b.componentId, b.action);
+              });
+
+    QList<Bind> binds;
+    for (const KdeLiveShortcut &shortcut : std::as_const(shortcuts)) {
+        const QString description =
+            shortcut.label.isEmpty() ? shortcut.action : shortcut.label;
+        const QString group = shortcut.componentName.isEmpty()
+                                  ? shortcut.componentId
+                                  : shortcut.componentName;
+        for (const int key : shortcut.keys) {
+            if (key == 0) {
+                continue;
+            }
+            // PortableText is the same "Meta+Alt+L" spelling the file uses,
+            // so both paths share one parser.
+            const QString text =
+                QKeySequence(QKeyCombination::fromCombined(key))
+                    .toString(QKeySequence::PortableText);
+            Bind bind;
+            if (!splitShortcut(text, &bind)) {
+                ++*invalid;
+                continue;
+            }
+            bind.description = description;
+            bind.group = group;
+            binds.append(bind);
+        }
+    }
+    return binds;
+}
+
+SourceKde::SourceKde(QString path, QString service)
+    // No std::move: m_service reads `path` after m_path is built from it.
+    : m_path(path.isEmpty() ? defaultPath() : path),
+      m_service(!service.isEmpty() ? service
+                : path.isEmpty()   ? QString::fromLatin1(kService)
+                                   : QString()) {}
 
 QString SourceKde::name() const { return QStringLiteral("KDE"); }
 
@@ -123,6 +235,46 @@ QString SourceKde::defaultPath() {
 // masks the backslash) is deliberately not reimplemented but left to KConfig:
 // it is the very library KDE writes the file with.
 QList<Bind> SourceKde::read(QString *error) const {
+    if (m_service.isEmpty()) {
+        return readFile(error);
+    }
+
+    QString problem;
+    const QList<KdeLiveShortcut> live = fetchLive(m_service, &problem);
+    if (!live.isEmpty()) {
+        int invalid = 0;
+        QList<Bind> binds = kdeBindsFromLive(live, &invalid);
+        if (error != nullptr && invalid > 0) {
+            *error = QCoreApplication::translate(
+                "SourceKde", "KDE: skipped %n unreadable shortcut(s)", nullptr,
+                invalid);
+        }
+        if (!binds.isEmpty()) {
+            return binds;
+        }
+    }
+
+    // The file can lag behind the service, so say which one was read.
+    QString fileError;
+    QList<Bind> binds = readFile(&fileError);
+    if (error != nullptr) {
+        QString note =
+            QCoreApplication::translate(
+                "SourceKde", "KDE shortcut service not reachable, read %1 "
+                             "instead (may be out of date)")
+                .arg(m_path);
+        if (!problem.isEmpty()) {
+            note += QLatin1String(" (") + problem + QLatin1Char(')');
+        }
+        if (!fileError.isEmpty()) {
+            note += QLatin1String(kNoteSeparator) + fileError;
+        }
+        *error = note;
+    }
+    return binds;
+}
+
+QList<Bind> SourceKde::readFile(QString *error) const {
     QList<Bind> binds;
 
     if (!QFileInfo::exists(m_path)) {
