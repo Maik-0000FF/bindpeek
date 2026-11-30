@@ -24,6 +24,41 @@ class TestKdeApp : public QObject {
     Q_OBJECT
 
 private slots:
+    void convertsMenuItems() {
+        const QList<MenuItem> items = {
+            {QStringLiteral("_Copy"),
+             {{QStringLiteral("Control"), QStringLiteral("Shift"),
+               QStringLiteral("C")}}},
+            {QStringLiteral("Find _Next"), {{QStringLiteral("F3")}}},
+            {QStringLiteral("Enlarge Font"),
+             {{QStringLiteral("Control"), QStringLiteral("plus")}}},
+            {QStringLiteral("No shortcut"), {}},
+            {QStringLiteral("A chord"),
+             {{QStringLiteral("Control"), QStringLiteral("K")},
+              {QStringLiteral("Control"), QStringLiteral("C")}}},
+        };
+        int invalid = 0;
+        const QList<Bind> binds =
+            menuItemBinds(items, QStringLiteral("Konsole"), &invalid);
+
+        QCOMPARE(binds.size(), 3);
+        QCOMPARE(invalid, 1); // the chord, never shown as its first key
+        QCOMPARE(shortcutText(binds.at(0)), QStringLiteral("CTRL+SHIFT+C"));
+        QCOMPARE(binds.at(0).description, QStringLiteral("Copy"));
+        QCOMPARE(shortcutText(binds.at(1)), QStringLiteral("F3"));
+        QCOMPARE(binds.at(1).description, QStringLiteral("Find Next"));
+        QCOMPARE(binds.at(2).group, QStringLiteral("Konsole"));
+    }
+
+    void stripsMenuMnemonics() {
+        QCOMPARE(stripMenuMnemonic(QStringLiteral("New _Window")),
+                 QStringLiteral("New Window"));
+        QCOMPARE(stripMenuMnemonic(QStringLiteral("snake__case")),
+                 QStringLiteral("snake_case"));
+        QCOMPARE(stripMenuMnemonic(QStringLiteral("trailing_")),
+                 QStringLiteral("trailing"));
+    }
+
     // The panel's "This app" section: one heading, live first, and a saved
     // change the live list already shows is not listed twice.
     void mergesLiveAndSavedUnderOneHeading() {

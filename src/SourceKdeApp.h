@@ -26,6 +26,22 @@ bool isAppService(const QString &service, const QString &appId);
 // The child node names in a D-Bus Introspect reply.
 QStringList introspectChildren(const QString &xml);
 
+// One entry of an app's menu as it shares it over DBusMenu (the global menu
+// interface). `shortcut` is DBusMenu's aas: one list of key names per key
+// press, so more than one list is a chord.
+struct MenuItem {
+    QString label;               // with "_" mnemonics, e.g. "_Copy"
+    QList<QStringList> shortcut; // e.g. {{"Control", "Shift", "C"}}
+};
+
+// Drops DBusMenu's "_" mnemonic markers; "__" is a literal underscore.
+QString stripMenuMnemonic(const QString &label);
+
+// Turns menu entries into binds under `group`. Entries without a shortcut give
+// none; a chord is counted in *invalid rather than shown as its first key.
+QList<Bind> menuItemBinds(const QList<MenuItem> &items, const QString &group,
+                          int *invalid);
+
 // Turns exported actions into binds under `group`. Every non-zero slot is its
 // own bind; actions without a shortcut give none. An action name seen twice
 // (two windows, two processes) counts once. *invalid counts key codes that

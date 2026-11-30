@@ -26,6 +26,8 @@ constexpr char kAppObject[] = "/MainApplication";
 constexpr char kCoreAppInterface[] = "org.qtproject.Qt.QCoreApplication";
 constexpr char kGuiAppInterface[] = "org.qtproject.Qt.QGuiApplication";
 constexpr char kMainWindowPrefix[] = "MainWindow";
+constexpr char kMenuBarPath[] = "/MenuBar";
+constexpr char kDbusMenuInterface[] = "com.canonical.dbusmenu";
 
 // An app busy in its event loop must not hold the caller for D-Bus's default
 // 25 seconds.
@@ -102,7 +104,98 @@ void appendActions(const QString &service, QList<AppAction> *out) {
     }
 }
 
+// Walks one (ia{sv}av) node of a DBusMenu layout and everything below it.
+//
+// An entry inside a submenu is named with that submenu in front ("Copy Input
+// To › None"): its own label alone often means nothing on the panel. The
+// top-level menus (File, Edit) are left out; they add length, not meaning.
+void walkMenuLayout(const QDBusArgument &node, const QString &parent, int depth,
+                    QList<MenuItem> *out) {
+    int id = 0;
+    QVariantMap properties;
+    node.beginStructure();
+    node >> id >> properties;
+    // Raw, markers kept: menuItemBinds() strips them once for the whole path.
+    const QString label = properties.value(QStringLiteral("label")).toString();
+    // Depth 0 is the root, 1 a top-level menu, 2 its entries.
+    const QString path = depth < 2 || parent.isEmpty()
+                             ? label
+                             : parent + QStringLiteral(" › ") + label;
+    node.beginArray();
+    while (!node.atEnd()) {
+        QDBusVariant child;
+        node >> child;
+        walkMenuLayout(child.variant().value<QDBusArgument>(),
+                       depth < 2 ? QString() : path, depth + 1, out);
+    }
+    node.endArray();
+    node.endStructure();
+
+    const QVariant shortcut = properties.value(QStringLiteral("shortcut"));
+    if (!shortcut.canConvert<QDBusArgument>()) {
+        return;
+    }
+    MenuItem item;
+    item.label = path;
+    shortcut.value<QDBusArgument>() >> item.shortcut;
+    out->append(item);
+}
+
+// Every menu entry with a shortcut of every menu bar one process shares.
+// GetLayout only reads the menu as it stands; nothing is opened or activated.
+void appendMenuItems(const QString &service, QList<MenuItem> *out) {
+    for (const QString &menu : children(service, QLatin1String(kMenuBarPath))) {
+        const QDBusMessage reply = call(
+            service, QLatin1String(kMenuBarPath) + QLatin1Char('/') + menu,
+            kDbusMenuInterface, "GetLayout",
+            {0, -1,
+             QStringList{QStringLiteral("label"), QStringLiteral("shortcut")}});
+        if (reply.type() != QDBusMessage::ReplyMessage ||
+            reply.arguments().size() < 2) {
+            continue;
+        }
+        walkMenuLayout(reply.arguments().at(1).value<QDBusArgument>(),
+                       QString(), 0, out);
+    }
+}
+
 } // namespace
+
+QString stripMenuMnemonic(const QString &label) {
+    QString plain;
+    plain.reserve(label.size());
+    for (qsizetype index = 0; index < label.size(); ++index) {
+        if (label.at(index) == QLatin1Char('_')) {
+            ++index; // drop the marker; "__" keeps its second '_'
+            if (index == label.size()) {
+                break;
+            }
+        }
+        plain.append(label.at(index));
+    }
+    return plain;
+}
+
+QList<Bind> menuItemBinds(const QList<MenuItem> &items, const QString &group,
+                          int *invalid) {
+    QList<Bind> binds;
+    for (const MenuItem &item : items) {
+        if (item.shortcut.isEmpty()) {
+            continue;
+        }
+        Bind bind;
+        if (item.shortcut.size() > 1 ||
+            !splitKdeShortcut(item.shortcut.first().join(QLatin1Char('+')),
+                              &bind)) {
+            ++*invalid;
+            continue;
+        }
+        bind.description = stripMenuMnemonic(item.label);
+        bind.group = group;
+        binds.append(bind);
+    }
+    return binds;
+}
 
 QString stripMnemonic(const QString &text) {
     QString plain;
@@ -177,6 +270,7 @@ QList<Bind> SourceKdeApp::read(QString *error) const {
     const QString appId = QString(m_appId).remove(pidSuffix());
 
     QList<AppAction> actions;
+    QList<MenuItem> menuItems;
     QString group;
     const QStringList services =
         QDBusConnection::sessionBus().interface()->registeredServiceNames();
@@ -189,16 +283,28 @@ QList<Bind> SourceKdeApp::read(QString *error) const {
             group = stringProperty(service, QLatin1String(kAppObject),
                                    kGuiAppInterface, "applicationDisplayName");
         }
+        appendMenuItems(service, &menuItems);
         appendActions(service, &actions);
     }
     if (group.isEmpty()) {
         group = appId;
     }
 
+    // The menu first: it is the fuller list, with the labels the user sees.
+    // An exported action adds only what the menu does not already show.
     int invalid = 0;
-    const QList<Bind> binds = appActionBinds(actions, group, &invalid);
+    QList<Bind> binds = menuItemBinds(menuItems, group, &invalid);
+    QSet<QString> shown;
+    for (const Bind &bind : std::as_const(binds)) {
+        shown.insert(shortcutText(bind));
+    }
+    for (const Bind &bind : appActionBinds(actions, group, &invalid)) {
+        if (!shown.contains(shortcutText(bind))) {
+            binds.append(bind);
+        }
+    }
     if (error != nullptr) {
-        if (actions.isEmpty()) {
+        if (actions.isEmpty() && menuItems.isEmpty()) {
             *error = QCoreApplication::translate(
                          "SourceKdeApp",
                          "%1 is not running or exports no actions on the "
