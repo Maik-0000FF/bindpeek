@@ -235,3 +235,18 @@ target_compile_definitions(test_command_line
 )
 
 add_test(NAME command_line COMMAND test_command_line)
+
+# Which app has focus. The class lives in the panel executable, so its source
+# is compiled in; no bus is touched, the slot is called directly. The KWin
+# script is read from the source tree to check it names the same object.
+add_executable(test_active_app
+  test_active_app.cpp
+  ${BINDPEEK_SRC_DIR}/ActiveApp.cpp
+)
+target_include_directories(test_active_app PRIVATE ${BINDPEEK_SRC_DIR})
+target_link_libraries(test_active_app PRIVATE Qt6::DBus Qt6::Test)
+target_compile_definitions(test_active_app
+  PRIVATE BINDPEEK_SRC="${BINDPEEK_SRC_DIR}"
+)
+
+add_test(NAME active_app COMMAND test_active_app)
