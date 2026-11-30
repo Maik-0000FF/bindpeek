@@ -26,9 +26,10 @@ Status: `[x]` done, `[ ]` not started, `[~]` in progress.
 
 ## Next: shortcuts of the active app (KeyLens Phase 3)
 
-- [ ] Find the focused window on KWin Wayland (KWin script reporting
+- [~] Find the focused window on KWin Wayland (KWin script reporting
       `workspace.activeWindow.desktopFileName` over D-Bus); never guess the app
       from the window title
+      (`ActiveApp` + `src/kwin/active-app.js` done; not wired in or live-tested)
 - [ ] Add an app-scope field to `Bind` and a "This app" heading on the panel,
       kept apart from global shortcuts
 - [ ] KXMLGUI reader for KDE apps: user overrides in
