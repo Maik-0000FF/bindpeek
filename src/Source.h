@@ -168,6 +168,13 @@ private:
 QStringList splitModifiers(const QString &raw, QChar separator,
                            QStringList *unknown = nullptr);
 
+// Splits one KDE shortcut ("Meta+Alt+L") into modifiers and key, the way
+// both kglobalshortcutsrc and the kxmlgui files spell it. Everything from the
+// first non-modifier on is the key, so "Meta++" keeps the plus as its key, and
+// a lone modifier ("Meta") becomes the key itself. Returns false when nothing
+// displayable is left.
+bool splitKdeShortcut(const QString &raw, Bind *bind);
+
 class Source {
 public:
     virtual ~Source();

@@ -21,6 +21,13 @@ target_compile_definitions(test_sources
 
 add_test(NAME sources COMMAND test_sources)
 
+# The saved shortcut overrides of KDE applications. Pure Qt Core: the files are
+# written into a temporary data home by the test itself.
+add_executable(test_kxmlgui test_kxmlgui.cpp)
+target_link_libraries(test_kxmlgui PRIVATE bindpeek_sources Qt6::Test)
+
+add_test(NAME kxmlgui COMMAND test_kxmlgui)
+
 # Reads the QML and the controller header as text, so it needs neither a
 # window nor a running session.
 add_executable(test_qml_contract test_qml_contract.cpp)
