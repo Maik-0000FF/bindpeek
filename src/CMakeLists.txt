@@ -45,6 +45,7 @@ add_library(bindpeek_sources STATIC
   SourceMango.cpp
   SourceHyprland.cpp
   SourceSway.cpp
+  SourceKxmlgui.cpp
 )
 
 # The KDE backend and the library it needs, together or not at all. Anything
