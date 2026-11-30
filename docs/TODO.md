@@ -30,7 +30,7 @@ Status: `[x]` done, `[ ]` not started, `[~]` in progress.
       `workspace.activeWindow.desktopFileName` over D-Bus); never guess the app
       from the window title
       (`ActiveApp` + `src/kwin/active-app.js` done; not wired in or live-tested)
-- [ ] Add an app-scope field to `Bind` and a "This app" heading on the panel,
+- [x] "This app" heading on the panel (a heading via `Bind.group`, no new field),
       kept apart from global shortcuts
 - [x] Live in-app shortcuts of a running KXmlGui app from the actions it
       exports on the session bus (`SourceKdeApp`, `bindpeek --app
@@ -40,7 +40,7 @@ Status: `[x]` done, `[ ]` not started, `[~]` in progress.
       `~/.local/share/kxmlgui5/<app>/*.rc`, verified on installed versions
 - [ ] First adapters: Kate, Konsole, Dolphin (record which versions were
       checked)
-- [ ] Show "Application shortcuts unavailable" for unsupported apps instead of
+- [x] Show "Application shortcuts unavailable" for unsupported apps instead of
       an empty or invented list
 - [ ] Mark conflicts (same keys bound globally and in the app) as ambiguous,
       showing both

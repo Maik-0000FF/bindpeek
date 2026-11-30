@@ -88,10 +88,29 @@ OverlayController::~OverlayController() = default;
 
 bool OverlayController::reload() {
     QString error;
-    m_binds = m_source->read(&error);
+    const QList<Bind> global = m_source->read(&error);
     m_message = error;
+
+    // The app's shortcuts go first: groups keep the order they first occur
+    // in, so their heading tops the panel.
+    m_binds.clear();
+    if (m_appBindsReader) {
+        QString note;
+        m_binds = m_appBindsReader(&note);
+        if (!note.isEmpty()) {
+            m_message = m_message.isEmpty()
+                            ? note
+                            : m_message + QLatin1String(kNoteSeparator) + note;
+        }
+    }
+    m_binds.append(global);
     rebuild();
-    return !m_binds.isEmpty();
+    // Only the global list decides whether there is anything to run on.
+    return !global.isEmpty();
+}
+
+void OverlayController::setAppBindsReader(AppBindsReader reader) {
+    m_appBindsReader = std::move(reader);
 }
 
 void OverlayController::setShowDelayMs(int value) {

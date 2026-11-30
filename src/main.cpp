@@ -12,6 +12,8 @@
 #include "SourceHyprland.h"
 #include "WatchClient.h"
 #ifdef BINDPEEK_WITH_KDE
+#include "ActiveApp.h"
+#include "AppShortcuts.h"
 #include "SourceKde.h"
 #include "SourceKdeApp.h"
 #endif
@@ -388,6 +390,31 @@ std::unique_ptr<QLockFile> claimSingleInstance(QTextStream &err) {
 }
 
 // Shows the overlay and runs the event loop. Returns the process exit code.
+#ifdef BINDPEEK_WITH_KDE
+// Learns which app has focus from a script loaded into KWin, and has the
+// panel show that app's shortcuts first. Without KWin's help the panel simply
+// stays global: the app is never guessed from anything else.
+void watchActiveApp(OverlayController &controller, QTextStream &err) {
+    auto *activeApp = new ActiveApp(QCoreApplication::instance());
+    if (!activeApp->exportOnBus() || !activeApp->loadKWinScript()) {
+        err << QCoreApplication::translate(
+                   "main", "Note: could not learn the focused app from KWin; "
+                           "showing global shortcuts only.")
+            << Qt::endl;
+        return;
+    }
+    // ponytail: a killed process leaves the script in KWin until the next
+    // start unloads it; handle SIGTERM if that ever matters.
+    QObject::connect(QCoreApplication::instance(),
+                     &QCoreApplication::aboutToQuit, activeApp,
+                     &ActiveApp::unloadKWinScript);
+    controller.setAppBindsReader([activeApp](QString *note) {
+        const QString appId = activeApp->appId();
+        return appId.isEmpty() ? QList<Bind>() : readAppBinds(appId, note);
+    });
+}
+#endif
+
 int runOverlay(std::unique_ptr<Source> source, QTextStream &err) {
     // Before anything is created: on a session without wlr-layer-shell the
     // panel would come up as an ordinary window with a title bar, which looks
@@ -434,6 +461,11 @@ int runOverlay(std::unique_ptr<Source> source, QTextStream &err) {
     controller->setShowsDeeper(settings.showsDeeper());
     controller->setIgnoreLoneShift(settings.ignoreLoneShift());
     controller->setArrangesByModifier(settings.arrangesByModifier());
+#ifdef BINDPEEK_WITH_KDE
+    if (dynamic_cast<const SourceKde *>(controller->source()) != nullptr) {
+        watchActiveApp(*controller, err);
+    }
+#endif
     if (!controller->reload()) {
         err << controller->message() << QChar(QLatin1Char(0x0A));
         return 1;

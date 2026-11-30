@@ -10,6 +10,7 @@
 #include <QTimer>
 #include <QVariantList>
 
+#include <functional>
 #include <memory>
 
 namespace bindpeek {
@@ -60,6 +61,15 @@ public:
     // without restarting anything.
     bool reload();
 
+    // Reads the shortcuts of the app that has focus, shown first under their
+    // own heading on every reload. *note receives anything to say about them.
+    // Unset means global shortcuts only.
+    using AppBindsReader = std::function<QList<Bind>(QString *note)>;
+    void setAppBindsReader(AppBindsReader reader);
+
+    // The global source, for asking which kind it is.
+    const Source *source() const { return m_source.get(); }
+
     // Takes changed settings while running, so the editor live saving reaches
     // the panel without a restart.
     void setShowDelayMs(int value);
@@ -108,6 +118,7 @@ private:
     void rebuildContinuations(const QList<Bind> &visible);
 
     std::unique_ptr<Source> m_source;
+    AppBindsReader m_appBindsReader;
     QList<Bind> m_binds;
     QString m_message;
 

@@ -4,6 +4,7 @@
 // The pure half of SourceKdeApp: what a running app exported, turned into
 // binds. No D-Bus and no running app needed.
 
+#include "AppShortcuts.h"
 #include "SourceKdeApp.h"
 
 #include <QKeyCombination>
@@ -23,6 +24,44 @@ class TestKdeApp : public QObject {
     Q_OBJECT
 
 private slots:
+    // The panel's "This app" section: one heading, live first, and a saved
+    // change the live list already shows is not listed twice.
+    void mergesLiveAndSavedUnderOneHeading() {
+        const Bind liveF11{{},
+                           QStringLiteral("F11"),
+                           QStringLiteral("Full Screen Mode"),
+                           QStringLiteral("Konsole")};
+        const Bind savedF11{{},
+                            QStringLiteral("F11"),
+                            QStringLiteral("fullscreen"),
+                            QStringLiteral("konsole")};
+        const Bind savedCopy{{QStringLiteral("CTRL"), QStringLiteral("SHIFT")},
+                             QStringLiteral("C"),
+                             QStringLiteral("edit_copy"),
+                             QStringLiteral("konsole")};
+
+        const QList<Bind> merged =
+            mergeAppBinds({liveF11}, {savedF11, savedCopy},
+                          QStringLiteral("This app: Konsole"));
+
+        QCOMPARE(merged.size(), 2);
+        QCOMPARE(merged.at(0).description, QStringLiteral("Full Screen Mode"));
+        QCOMPARE(merged.at(1).description, QStringLiteral("edit_copy"));
+        for (const Bind &bind : merged) {
+            QCOMPARE(bind.group, QStringLiteral("This app: Konsole"));
+        }
+    }
+
+    void findsKxmlguiComponent() {
+        QCOMPARE(kxmlguiComponentOf(QStringLiteral("org.kde.konsole")),
+                 QStringLiteral("konsole"));
+        QCOMPARE(kxmlguiComponentOf(QStringLiteral("org.kde.Dolphin")),
+                 QStringLiteral("dolphin"));
+        QCOMPARE(kxmlguiComponentOf(QStringLiteral("firefox")),
+                 QStringLiteral("firefox"));
+        QCOMPARE(kxmlguiComponentOf(QString()), QString());
+    }
+
     void stripsMnemonics_data() {
         QTest::addColumn<QString>("raw");
         QTest::addColumn<QString>("plain");
