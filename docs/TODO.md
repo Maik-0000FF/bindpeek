@@ -31,6 +31,10 @@ Status: `[x]` done, `[ ]` not started, `[~]` in progress.
       from the window title
 - [ ] Add an app-scope field to `Bind` and a "This app" heading on the panel,
       kept apart from global shortcuts
+- [x] Live in-app shortcuts of a running KXmlGui app from the actions it
+      exports on the session bus (`SourceKdeApp`, `bindpeek --app
+      org.kde.konsole`); read-only (Introspect/Get/GetAll). Only the primary
+      shortcut of exported main-window actions; Konsole exports ~10
 - [ ] KXMLGUI reader for KDE apps: user overrides in
       `~/.local/share/kxmlgui5/<app>/*.rc`, verified on installed versions
 - [ ] First adapters: Kate, Konsole, Dolphin (record which versions were

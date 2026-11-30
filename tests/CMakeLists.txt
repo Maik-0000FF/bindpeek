@@ -235,3 +235,11 @@ target_compile_definitions(test_command_line
 )
 
 add_test(NAME command_line COMMAND test_command_line)
+
+# The pure half of the in-app reader. Built only with the KDE backend, which it
+# shares its key conversion with.
+if(BINDPEEK_WITH_KDE)
+  add_executable(test_kde_app test_kde_app.cpp)
+  target_link_libraries(test_kde_app PRIVATE bindpeek_sources Qt6::Test)
+  add_test(NAME kde_app COMMAND test_kde_app)
+endif()

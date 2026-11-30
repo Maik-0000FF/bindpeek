@@ -13,6 +13,7 @@
 #include "WatchClient.h"
 #ifdef BINDPEEK_WITH_KDE
 #include "SourceKde.h"
+#include "SourceKdeApp.h"
 #endif
 #include "SourceMango.h"
 #include "SourceSway.h"
@@ -86,6 +87,7 @@ constexpr char kOptionList[] = "list";
 constexpr char kOptionEnvironment[] = "environment";
 constexpr char kOptionSource[] = "source";
 constexpr char kOptionKeys[] = "keys";
+constexpr char kOptionApp[] = "app";
 
 // The environments this program can read, in the order they are offered.
 //
@@ -139,6 +141,14 @@ QString sourceDescription() {
         "uses.");
 }
 
+QString appDescription() {
+    return QCoreApplication::translate(
+        "main", "Print the in-app shortcuts a running KDE app exports on the "
+                "session bus, for example org.kde.konsole.");
+}
+
+QString appValueName() { return QCoreApplication::translate("main", "app-id"); }
+
 QString sourceValueName() {
     return QCoreApplication::translate("main", "path");
 }
@@ -169,6 +179,9 @@ constexpr ProgramOption kOptions[] = {
     {kOptionKeys, nullptr, keysDescription, true},
     {kOptionEnvironment, environmentValueName, environmentDescription, false},
     {kOptionSource, sourceValueName, sourceDescription, false},
+#ifdef BINDPEEK_WITH_KDE
+    {kOptionApp, appValueName, appDescription, true},
+#endif
 };
 
 // No option of this program may carry a name Qt takes for itself, which is
@@ -292,6 +305,24 @@ void printList(QTextStream &out, const QString &sourceName,
                 << bind.description << '\n';
         }
     }
+}
+
+// Reads the source once and prints it the way --list does. 1 when it gave
+// nothing.
+int printSource(const Source &source, QTextStream &out, QTextStream &err) {
+    QString error;
+    const QList<Bind> binds = source.read(&error);
+    if (binds.isEmpty()) {
+        err << error << '\n';
+        return 1;
+    }
+    if (!error.isEmpty()) {
+        err << QCoreApplication::translate("main", "Note: %1").arg(error)
+            << '\n';
+    }
+
+    printList(out, source.name(), binds);
+    return 0;
 }
 
 // Prints the held modifiers as they change, and nothing else. A way to see
@@ -572,6 +603,14 @@ int main(int argc, char **argv) {
         return runKeyWatch(out, err);
     }
 
+#ifdef BINDPEEK_WITH_KDE
+    // Needs no environment: the app is asked on the session bus directly.
+    if (parser.isSet(QLatin1String(kOptionApp))) {
+        return printSource(
+            SourceKdeApp(parser.value(QLatin1String(kOptionApp))), out, err);
+    }
+#endif
+
     const QLatin1String environmentOption(kOptionEnvironment);
     const QString environment = parser.isSet(environmentOption)
                                     ? parser.value(environmentOption).toLower()
@@ -622,17 +661,5 @@ int main(int argc, char **argv) {
         return runOverlay(std::move(source), err);
     }
 
-    QString error;
-    const QList<Bind> binds = source->read(&error);
-    if (binds.isEmpty()) {
-        err << error << '\n';
-        return 1;
-    }
-    if (!error.isEmpty()) {
-        err << QCoreApplication::translate("main", "Note: %1").arg(error)
-            << '\n';
-    }
-
-    printList(out, source->name(), binds);
-    return 0;
+    return printSource(*source, out, err);
 }
