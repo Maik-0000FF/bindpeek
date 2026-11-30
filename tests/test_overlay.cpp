@@ -115,6 +115,7 @@ private slots:
     void aLoneShiftIsNotAQuestion();
     void releasingEveryModifierEmptiesTheView();
     void theSurfaceNeverGoesDownAtTheMomentItIsNeeded();
+    void theFocusedAppComesFirstAndApartOnTheKeyboard();
 };
 
 void TestOverlay::headingsAppearOnceEachAndInSourceOrder() {
@@ -412,4 +413,43 @@ void TestOverlay::releasingEveryModifierEmptiesTheView() {
 // GUILESS rather than APPLESS: the controller owns timers, and a QTimer wants
 // an application to belong to even when nothing waits for it to fire.
 QTEST_GUILESS_MAIN(TestOverlay)
+// The focused app's shortcuts head the list and are told apart from the
+// desktop's on the keyboard; an app with none says so instead of showing
+// nothing.
+void TestOverlay::theFocusedAppComesFirstAndApartOnTheKeyboard() {
+    const QStringList ctrl = {QStringLiteral("CTRL")};
+    auto source = std::make_unique<StubSource>(
+        QList<Bind>{bind(ctrl, QStringLiteral("F1"), QStringLiteral("KWin"))});
+
+    WatchClient watch;
+    OverlayController controller(std::move(source), &watch, kShowDelayMs);
+    QString appNote;
+    QList<Bind> appBinds = {
+        bind(ctrl, QStringLiteral("C"), QStringLiteral("This app: Konsole"))};
+    controller.setAppBindsReader([&](QString *note) {
+        *note = appNote;
+        return appBinds;
+    });
+    QVERIFY(controller.reload());
+    emit watch.heldChanged(ctrl);
+
+    QCOMPARE(headings(controller.groups()).first(),
+             QStringLiteral("This app: Konsole"));
+    QCOMPARE(controller.appName(), QStringLiteral("This app: Konsole"));
+    QVERIFY(controller.keys()
+                .value(QStringLiteral("C"))
+                .toMap()
+                .contains(QStringLiteral("app")));
+    QVERIFY(controller.keys()
+                .value(QStringLiteral("F1"))
+                .toMap()
+                .contains(QStringLiteral("global")));
+
+    appBinds.clear();
+    appNote = QStringLiteral("Application shortcuts unavailable for x.");
+    QVERIFY(controller.reload());
+    QVERIFY(controller.appName().isEmpty());
+    QCOMPARE(controller.message(), appNote);
+}
+
 #include "test_overlay.moc"

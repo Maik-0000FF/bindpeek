@@ -73,6 +73,10 @@ public:
     using AppBindsReader = std::function<QList<Bind>(QString *note)>;
     void setAppBindsReader(AppBindsReader reader);
 
+    // Reads again, but only while the panel is on screen: for a change, such
+    // as the focused app, that the panel should follow while it is up.
+    void reloadIfShown();
+
     // The global source, for asking which kind it is.
     const Source *source() const { return m_source.get(); }
 

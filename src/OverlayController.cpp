@@ -112,6 +112,12 @@ bool OverlayController::reload() {
     return !global.isEmpty();
 }
 
+void OverlayController::reloadIfShown() {
+    if (m_panelVisible) {
+        reload();
+    }
+}
+
 void OverlayController::setAppBindsReader(AppBindsReader reader) {
     m_appBindsReader = std::move(reader);
 }

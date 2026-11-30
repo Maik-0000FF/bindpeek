@@ -408,6 +408,9 @@ void watchActiveApp(OverlayController &controller, QTextStream &err) {
     QObject::connect(QCoreApplication::instance(),
                      &QCoreApplication::aboutToQuit, activeApp,
                      &ActiveApp::unloadKWinScript);
+    // Switching windows while a modifier is held: the panel follows.
+    QObject::connect(activeApp, &ActiveApp::appIdChanged, &controller,
+                     &OverlayController::reloadIfShown);
     controller.setAppBindsReader([activeApp](QString *note) {
         const QString appId = activeApp->appId();
         return appId.isEmpty() ? QList<Bind>() : readAppBinds(appId, note);

@@ -19,6 +19,7 @@ set(BINDPEEK_OVERLAY_QML
 # both lists on purpose: the preview in the settings window is the overlay
 # panel itself, not a second copy of any of them.
 set(BINDPEEK_EDITOR_QML
+  KeyboardPanel.qml
   editor/Editor.qml
   editor/AboutDialog.qml
   editor/AlignIcon.qml
