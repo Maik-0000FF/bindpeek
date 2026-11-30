@@ -5,10 +5,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # bindpeek | Shortcut cheat sheet for the running Wayland session
 
+> This is a fork of [bindpeek](https://github.com/Maik-0000FF/bindpeek) by
+> Maik-0000FF, extended for KDE Plasma with live shortcuts, per-app shortcuts
+> and an on-screen keyboard panel. All credit for the original program goes to
+> its author; this fork stays under GPL-3.0-or-later. What changed is listed in
+> [What this fork changes](#what-this-fork-changes).
+
 <p align="center"><img height="128" src="assets/logo-mark-color.png" alt="bindpeek"></p>
 
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![CI](https://github.com/Maik-0000FF/bindpeek/actions/workflows/ci.yml/badge.svg)](https://github.com/Maik-0000FF/bindpeek/actions/workflows/ci.yml)
+[![CI](https://github.com/shlomalone/bindpeek/actions/workflows/ci.yml/badge.svg)](https://github.com/shlomalone/bindpeek/actions/workflows/ci.yml)
 [![NixOS](https://img.shields.io/badge/NixOS-Flake-5277C3?logo=nixos&logoColor=white)](#nix--nixos)
 ![Arch Linux](https://img.shields.io/badge/Arch_Linux-1793D1?logo=arch-linux&logoColor=white)
 ![Ubuntu/Debian](https://img.shields.io/badge/Ubuntu%2FDebian-E95420?logo=ubuntu&logoColor=white)
@@ -64,12 +70,31 @@ shortcut still fires when you complete it.
 > without it, bindpeek says so and stops instead of
 > coming up as an ordinary window. `--list` works anywhere.
 
-## Fork development
+## What this fork changes
 
-This fork adds an experimental, standalone Konsole saved-shortcut reader.
-It is **not yet connected to the overlay** and does not list all app shortcuts.
-See [Fork development notes](docs/FORK-NOTES.md) for the changes and status,
-and [the first-step test guide](docs/APP-SHORTCUTS-STEP1.md) to try it.
+Changes made in this fork, as of 2026-11-30. They are all for KDE Plasma and
+all read-only: nothing here changes, grabs or remaps a key or a shortcut.
+
+- **Live KDE global shortcuts.** The KDE backend asks the running `kglobalaccel`
+  service over D-Bus and falls back to `~/.config/kglobalshortcutsrc` when the
+  service does not answer. The service knows about shortcuts the file does not
+  (KRunner, Spectacle, app launchers such as Meta+E for Dolphin).
+- **Focused app detection.** A small KWin script, loaded at start and unloaded
+  on exit, reports the focused window's desktop file name to bindpeek. The app
+  is never guessed from a window title.
+- **Per-app shortcuts.** For the focused KDE app, bindpeek reads its menu over
+  DBusMenu and the actions it exports on the session bus, plus your saved
+  overrides in `~/.local/share/kxmlgui5/<app>/*.rc`. They are shown first under
+  "This app: <name>", or "Application shortcuts unavailable for <app>." when
+  none can be read. `bindpeek --app org.kde.konsole` prints them in a terminal.
+- **Keyboard panel.** The new default `arrangement=keyboard` draws a US-ANSI
+  tenkeyless keyboard. While modifiers are held, each key shows what it does
+  with exactly those modifiers. App and desktop shortcuts have different
+  colours, and a key bound by both shows both. Keys that are not on the layout
+  (media, power) are listed below it. To get the old list back, set
+  `arrangement=source` in `~/.config/bindpeek/bindpeek.conf`.
+
+Plan and progress are tracked in [docs/TODO.md](docs/TODO.md).
 
 ## Documentation
 
@@ -86,7 +111,7 @@ and [the first-step test guide](docs/APP-SHORTCUTS-STEP1.md) to try it.
 ### Arch · Debian/Ubuntu · Fedora · openSUSE
 
 ```bash
-git clone https://github.com/Maik-0000FF/bindpeek.git
+git clone https://github.com/shlomalone/bindpeek.git
 cd bindpeek
 ./install.sh
 ```
@@ -102,7 +127,7 @@ here needs it any more.
 
 ```nix
 # flake inputs
-bindpeek.url = "github:Maik-0000FF/bindpeek";
+bindpeek.url = "github:shlomalone/bindpeek";
 
 # NixOS configuration
 imports = [ inputs.bindpeek.nixosModules.default ];
@@ -153,6 +178,7 @@ Other options:
 | `--keys` | Print the held modifiers as they change, to check that the event devices can be read |
 | `--environment mango\|hyprland\|sway\|kde` | Force the session instead of detecting it |
 | `--source <path>` | Read the shortcuts from this file instead of the session's own |
+| `--app <id>` | Print the shortcuts of a running KDE app, for example `org.kde.konsole`, instead of showing the panel |
 | `--help`, `--version` | The usual |
 
 <!-- environments:end -->

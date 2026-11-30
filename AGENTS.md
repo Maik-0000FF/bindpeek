@@ -27,6 +27,15 @@ C++ files.
   (`name()`, `read()`); one `Source*.cpp` per environment
 - `src/SourceKde.cpp` asks kglobalaccel over D-Bus, falls back to
   `kglobalshortcutsrc`
+- `src/ActiveApp.{h,cpp}` and `src/kwin/active-app.js` learn the focused app
+  from a script loaded into KWin; never guess it from a window title
+- `src/SourceKdeApp.cpp` reads a running app's menu (DBusMenu) and exported
+  actions, read-only
+- `src/SourceKxmlgui.cpp` reads the user's saved overrides in
+  `~/.local/share/kxmlgui5/<component>/*.rc`
+- `src/AppShortcuts.cpp` merges the app sources under one "This app" heading
+- `src/KeyboardKeys.cpp` (logic) and `src/KeyboardPanel.qml` (drawing) are the
+  keyboard arrangement
 - `src/watch/` is the separate service that reads `/dev/input`; treat it as
   security-sensitive
 - QML panel: `src/Overlay.qml`, `PanelBody.qml`, `GroupCard.qml`; settings
@@ -42,5 +51,7 @@ C++ files.
 - Never widen `/dev/input` access, add users to `input`, or install services
   or run `sudo` without asking the owner.
 - Never label a default or guessed shortcut as the user's configuration.
+- Do not commit; suggest a commit and message for the owner to run (see the
+  owner's global instructions).
 - Work on a branch, not `main`; do not open upstream pull requests without
   asking.

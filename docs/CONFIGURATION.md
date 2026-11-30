@@ -78,14 +78,19 @@ what happens to the second kind.
 
 A session hands its shortcuts out under headings of its own: the section
 comment under mango, the submap under Hyprland, the mode under sway, the
-application under KDE. `arrangement` decides whether the panel keeps them.
+application under KDE. `arrangement` decides whether the panel keeps them, or draws a keyboard instead.
 
 <!-- environments:end -->
 
 | Value | What you see |
 | --- | --- |
+| `keyboard` | The default. A US-ANSI tenkeyless keyboard: each key shows what it fires with exactly the modifiers held, in full. The focused app's shortcuts and the desktop's have different colours, and a key bound by both shows both, with the desktop one marked "!". Keys the layout does not have are listed below it |
 | `source` | The headings the session gives, in the order it gives them |
 | `modifiers` | One group per combination, nearest first: what fires on the next key, then what wants one more modifier, then two |
+
+`keyboard` ignores `disclosure`, because a key can only say what it does now.
+To get the list back, set `arrangement=source` in
+`~/.config/bindpeek/bindpeek.conf`.
 
 With `modifiers` a group is headed by the combination itself, and every row
 under it then carries its key alone. Which way that heading is drawn follows

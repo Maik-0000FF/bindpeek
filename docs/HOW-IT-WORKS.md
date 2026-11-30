@@ -69,7 +69,7 @@ the place that session really uses:
 | mango | the configuration the running compositor was started with, found from its own command line |
 | Hyprland | the running instance, asked over its IPC socket |
 | sway | the running instance, asked over its IPC socket. It answers with the text of its main configuration file alone, so the variables in it are resolved here, and a line that pulls in another file is reported rather than followed: those binds are not in the answer |
-| KDE Plasma | `kglobalshortcutsrc`, read with KDE's own configuration library so the escaping is read the way KDE writes it |
+| KDE Plasma | the running `kglobalaccel` service, asked over D-Bus. If it does not answer, `kglobalshortcutsrc`, read with KDE's own configuration library so the escaping is read the way KDE writes it |
 
 <!-- environments:end -->
 
@@ -81,6 +81,41 @@ Where a session offers no description for a shortcut, one is worked out from the
 action itself. What that means for what you see is in
 [Configuration](CONFIGURATION.md#where-the-text-in-the-panel-comes-from).
 
+On KDE the service answers with more than the file does: it knows the
+shortcuts that apps and launchers register at run time (KRunner, Spectacle,
+Meta+E for Dolphin), which are not all in `kglobalshortcutsrc`. The file is
+only the fallback (`src/SourceKde.cpp`).
+
+## Knowing which app has the focus
+
+On KDE Plasma the panel can also put the focused app's shortcuts first. A
+Wayland program cannot ask which window is focused, so bindpeek loads a small
+script into KWin when it starts (`src/kwin/active-app.js`, loaded through
+KWin's scripting interface). On every focus change the script reports
+`workspace.activeWindow.desktopFileName` by calling `setActiveApp` on bindpeek's
+own bus name (`src/ActiveApp.cpp`). Calls that do not come from KWin are
+ignored, and the script is unloaded when bindpeek exits. The app is never
+guessed from a window title: if KWin does not say, the panel shows only the
+desktop's shortcuts.
+
+## Knowing what the app fires
+
+For the focused KDE app, `src/AppShortcuts.cpp` merges three read-only sources
+under one heading, "This app: <name>", or says "Application shortcuts
+unavailable for <app>." when it finds none:
+
+- **The app's menu**, read over DBusMenu (`GetLayout` on the app's `/MenuBar`
+  paths) in `src/SourceKdeApp.cpp`. This only reads the menu as it stands;
+  nothing is opened or activated.
+- **The actions the app exports** on the session bus
+  (`org.qtproject.Qt.QAction`, read with `Properties.Get` and `GetAll`), also in
+  `src/SourceKdeApp.cpp`.
+- **Your saved overrides**, from `~/.local/share/kxmlgui5/<component>/*.rc`,
+  read by a hardened parser in `src/SourceKxmlgui.cpp`.
+
+`bindpeek --app org.kde.konsole` prints what is found for one app, which is the
+quickest way to check it.
+
 ## Being on screen without being in the way
 
 The panel is a `wlr-layer-shell` surface on the overlay layer. Three properties
@@ -91,6 +126,14 @@ make it a bystander:
 - **The input region is empty.** The pointer falls straight through to whatever
   is underneath. You cannot click the panel, and the focus cannot move to it.
 - **It reserves no space.** Nothing is pushed aside to make room.
+
+With `arrangement=keyboard`, the default, the list is drawn as a keyboard
+instead (`src/KeyboardPanel.qml`, with the logic in `src/KeyboardKeys.cpp`).
+The layout is a US-ANSI tenkeyless keyboard. While modifiers are held, each key
+shows what it fires with exactly those modifiers, in full. App shortcuts and
+desktop shortcuts have different colours, and a key bound by both shows both,
+with the desktop one marked "!" because it usually wins. Keys the layout does
+not have, such as media and power keys, are listed below it.
 
 This is also the one hard requirement: `wlr-layer-shell` is a Wayland protocol
 that every wlroots-based compositor implements, as do Hyprland, KWin and niri,

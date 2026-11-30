@@ -17,33 +17,38 @@ Status: `[x]` done, `[ ]` not started, `[~]` in progress.
       (branch `kde-live-shortcuts`; finds launcher shortcuts the file misses)
 - [x] Tests for live conversion, ordering, bare Meta, file/live spelling
       parity, and both fallback paths
-- [ ] Refresh `docs/HOW-IT-WORKS.md` and `docs/ARCHITECTURE.md` to describe the
-      live source (they still say "kglobalshortcutsrc")
+- [x] Refresh `docs/HOW-IT-WORKS.md` and `docs/ARCHITECTURE.md` to describe the
+      live source, the focused app, app shortcuts and the keyboard arrangement
+- [x] Refresh the app section when focus changes while a modifier is held
+- [x] Settings window preview for the keyboard arrangement (not yet seen on screen)
+- [ ] Verify app shortcuts on Dolphin, Kate, System Settings (Konsole 26.08.3
+      verified)
 - [ ] Translate the new messages in `translations/bindpeek_de.ts`
-- [ ] Decide on default `disclosure`: user prefers `exact` (only what the held
-      modifiers fire; more modifiers held = narrower list)
+- [x] Decide on default `disclosure`: resolved by the keyboard panel, which
+      shows exact matches only (the `disclosure` setting is unchanged)
 - [ ] Consider an upstream pull request for the live KDE source
 
 ## Next: shortcuts of the active app (KeyLens Phase 3)
 
-- [~] Find the focused window on KWin Wayland (KWin script reporting
+- [x] Find the focused window on KWin Wayland (KWin script reporting
       `workspace.activeWindow.desktopFileName` over D-Bus); never guess the app
-      from the window title
-      (`ActiveApp` + `src/kwin/active-app.js` done; not wired in or live-tested)
+      from the window title (`ActiveApp` + `src/kwin/active-app.js`, wired in
+      and running live)
 - [x] "This app" heading on the panel (a heading via `Bind.group`, no new field),
       kept apart from global shortcuts
 - [x] Live in-app shortcuts of a running KXmlGui app from the actions it
       exports on the session bus (`SourceKdeApp`, `bindpeek --app
       org.kde.konsole`); read-only (Introspect/Get/GetAll). Only the primary
-      shortcut of exported main-window actions; Konsole exports ~10
-- [ ] KXMLGUI reader for KDE apps: user overrides in
-      `~/.local/share/kxmlgui5/<app>/*.rc`, verified on installed versions
+      shortcut of exported main-window actions. Now also the app's full menu over
+      DBusMenu (`GetLayout`, read-only): 40 shortcuts for Konsole
+- [x] KXMLGUI reader for KDE apps: user overrides in
+      `~/.local/share/kxmlgui5/<app>/*.rc` (`SourceKxmlgui`)
 - [ ] First adapters: Kate, Konsole, Dolphin (record which versions were
       checked)
 - [x] Show "Application shortcuts unavailable" for unsupported apps instead of
       an empty or invented list
-- [ ] Mark conflicts (same keys bound globally and in the app) as ambiguous,
-      showing both
+- [x] Mark conflicts (same keys bound globally and in the app) as ambiguous,
+      showing both (keyboard panel only; the desktop side is marked with "!")
 
 ## Later: wider coverage (KeyLens Phase 4)
 
@@ -57,7 +62,7 @@ Status: `[x]` done, `[ ]` not started, `[~]` in progress.
 
 ## Redesign (deferred until the features above work)
 
-- [ ] Panel look and layout
+- [~] Panel look and layout (keyboard panel done, polish pending)
 - [ ] Settings window
 - [ ] Name/branding, if the fork diverges far enough (keep upstream credit and
       GPL-3.0)
