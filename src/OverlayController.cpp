@@ -3,6 +3,7 @@
 
 #include "OverlayController.h"
 
+#include "KeyboardKeys.h"
 #include "WatchClient.h"
 
 #include <QCoreApplication>
@@ -103,6 +104,8 @@ bool OverlayController::reload() {
                             : m_message + QLatin1String(kNoteSeparator) + note;
         }
     }
+    m_appBindCount = m_binds.size();
+    m_appName = m_binds.isEmpty() ? QString() : m_binds.first().group;
     m_binds.append(global);
     rebuild();
     // Only the global list decides whether there is anything to run on.
@@ -153,6 +156,10 @@ QString OverlayController::subtitle() const {
 }
 
 QVariantList OverlayController::groups() const { return m_groups; }
+
+QVariantMap OverlayController::keys() const { return m_keys; }
+
+QString OverlayController::appName() const { return m_appName; }
 
 QVariantList OverlayController::continuations() const {
     return m_continuations;
@@ -431,6 +438,7 @@ void OverlayController::rebuild() {
     }
 
     rebuildContinuations(reachable);
+    m_keys = keyboardKeys(m_binds, m_appBindCount, m_held);
 
     emit viewChanged();
 }

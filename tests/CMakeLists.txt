@@ -265,3 +265,8 @@ if(BINDPEEK_WITH_KDE)
   target_link_libraries(test_kde_app PRIVATE bindpeek_sources Qt6::Test)
   add_test(NAME kde_app COMMAND test_kde_app)
 endif()
+
+# What each key of the keyboard panel shows for the modifiers held.
+add_executable(test_keyboard_keys test_keyboard_keys.cpp)
+target_link_libraries(test_keyboard_keys PRIVATE bindpeek_sources Qt6::Test)
+add_test(NAME keyboard_keys COMMAND test_keyboard_keys)

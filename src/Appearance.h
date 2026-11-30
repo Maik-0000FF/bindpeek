@@ -65,6 +65,8 @@ class Appearance : public QObject {
     // combination written out, whichever the disclosure asks for: both at once
     // would say the same thing twice.
     Q_PROPERTY(bool arrangesByModifier READ arrangesByModifier NOTIFY changed)
+    // Whether the panel is drawn as a keyboard; see KeyboardPanel.qml.
+    Q_PROPERTY(bool arrangesAsKeyboard READ arrangesAsKeyboard NOTIFY changed)
     // The order the modifiers are named in, which is the order the panel
     // writes them in and the order the line at the foot counts them. Handed
     // over so the preview can sort its made-up list the way the controller
@@ -118,6 +120,7 @@ public:
     bool showsDeeper() const;
     bool deeperInSections() const;
     bool arrangesByModifier() const;
+    bool arrangesAsKeyboard() const;
     QStringList modifierOrder() const;
     bool showContinuations() const;
     bool alignsAtStart() const;
@@ -185,6 +188,7 @@ private:
     bool m_showsDeeper = false;
     bool m_deeperInSections = false;
     bool m_arrangesByModifier = false;
+    bool m_arrangesAsKeyboard = false;
     bool m_showContinuations = false;
     bool m_alignsAtStart = false;
     bool m_alignsAtEnd = false;

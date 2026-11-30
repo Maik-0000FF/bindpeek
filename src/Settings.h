@@ -36,6 +36,9 @@ inline constexpr char kSections[] = "sections";
 namespace arrangement {
 inline constexpr char kSource[] = "source";
 inline constexpr char kModifiers[] = "modifiers";
+// An on-screen keyboard: each key shows what it does with exactly the held
+// modifiers, the focused app's shortcuts apart from the desktop's.
+inline constexpr char kKeyboard[] = "keyboard";
 } // namespace arrangement
 
 // Where the panel's content sits along the edge it spans. One of these words;
@@ -89,6 +92,9 @@ public:
     // is headed by the combination its shortcuts want rather than by the
     // heading the compositor gave them.
     bool arrangesByModifier() const;
+
+    // Whether the panel is drawn as a keyboard rather than a list.
+    bool arrangesAsKeyboard() const;
 
     // The three questions the word above answers, asked as they are meant
     // rather than compared as text at every place that cares. One word, one

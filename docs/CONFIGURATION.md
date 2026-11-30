@@ -31,7 +31,7 @@ visible before the file is written.
 | `edgeInsetPx` | 0 to 400 | `14` | How far a panel against an edge stops short of the two ends of it. 0 runs it corner to corner. Ignored for `center` |
 | `alignment` | `start`, `center`, `end` | `center` | Where the content sits along the edge the panel spans |
 | `disclosure` | `exact`, `inline`, `footer`, `sections` | `sections` | How shortcuts that need a further modifier are shown, see below |
-| `arrangement` | `source`, `modifiers` | `source` | Which headings the list is cut into, see below |
+| `arrangement` | `keyboard`, `source`, `modifiers` | `keyboard` | Which headings the list is cut into, see below |
 | `ignoreLoneShift` | `true`, `false` | `true` | Whether a Shift held on its own is ignored. Shift alone is how capitals are typed, not how a shortcut is looked up |
 | `theme` | one of fourteen palettes | `bindpeek` | The palette |
 | `followSystemScheme` | `true`, `false` | `false` | Follow the desktop's light/dark setting |

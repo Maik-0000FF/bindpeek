@@ -8,6 +8,7 @@
 # here every qsTr() in the interface is invisible to it.
 set(BINDPEEK_OVERLAY_QML
   Overlay.qml
+  KeyboardPanel.qml
   FitProbe.qml
   EntryBlock.qml
   GroupCard.qml
@@ -46,6 +47,7 @@ add_library(bindpeek_sources STATIC
   SourceHyprland.cpp
   SourceSway.cpp
   SourceKxmlgui.cpp
+  KeyboardKeys.cpp
 )
 
 # The KDE backend and the library it needs, together or not at all. Anything

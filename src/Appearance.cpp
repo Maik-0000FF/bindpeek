@@ -78,6 +78,7 @@ void Appearance::apply(const Settings &settings) {
     m_showsDeeper = settings.showsDeeper();
     m_deeperInSections = settings.deeperInSections();
     m_arrangesByModifier = settings.arrangesByModifier();
+    m_arrangesAsKeyboard = settings.arrangesAsKeyboard();
     m_showContinuations = settings.showsContinuations();
 
     // A panel put against an edge takes that edge whole: top and bottom are
@@ -185,6 +186,7 @@ bool Appearance::showsDeeper() const { return m_showsDeeper; }
 bool Appearance::deeperInSections() const { return m_deeperInSections; }
 
 bool Appearance::arrangesByModifier() const { return m_arrangesByModifier; }
+bool Appearance::arrangesAsKeyboard() const { return m_arrangesAsKeyboard; }
 
 QStringList Appearance::modifierOrder() const {
     return bindpeek::modifierOrder();
