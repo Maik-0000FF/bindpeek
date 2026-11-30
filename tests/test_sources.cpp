@@ -255,6 +255,7 @@ private slots:
     void kdeNormalizesMeta();
     void kdeHandlesThePlusKey();
     void kdeReportsMissingFile();
+    void kdeConvertsLiveKeys();
 #endif
 
     // --- Hyprland ---------------------------------------------------------
@@ -1053,6 +1054,45 @@ void TestSources::kdeReportsMissingFile() {
 
     QVERIFY(binds.isEmpty());
     QVERIFY(!error.isEmpty());
+}
+
+// What the live service sends: combined Qt key codes, not text.
+void TestSources::kdeConvertsLiveKeys() {
+    const int metaAltL =
+        (Qt::MetaModifier | Qt::AltModifier | Qt::Key_L).toCombined();
+    const int ctrlF9 = (Qt::ControlModifier | Qt::Key_F9).toCombined();
+    const QList<KdeLiveShortcut> live = {
+        {QStringLiteral("Switch Layout"),
+         QStringLiteral("Next layout"),
+         QStringLiteral("kwin"),
+         QStringLiteral("KWin"),
+         {metaAltL, 0}},
+        // No label, no component name: fall back to the unique names.
+        {QStringLiteral("Lock Session"),
+         QString(),
+         QStringLiteral("ksmserver"),
+         QString(),
+         {ctrlF9}},
+        // Unassigned: no keys, no bind.
+        {QStringLiteral("Unused"),
+         QStringLiteral("Unused"),
+         QStringLiteral("kwin"),
+         QStringLiteral("KWin"),
+         {}},
+    };
+    int invalid = 0;
+    const QList<Bind> binds = kdeBindsFromLive(live, &invalid);
+
+    QCOMPARE(binds.size(), 2);
+    QCOMPARE(invalid, 0);
+    QCOMPARE(descriptionOf(binds, QStringLiteral("SUPER+ALT+L")),
+             QStringLiteral("Next layout"));
+    QCOMPARE(groupOf(binds, QStringLiteral("SUPER+ALT+L")),
+             QStringLiteral("KWin"));
+    QCOMPARE(descriptionOf(binds, QStringLiteral("CTRL+F9")),
+             QStringLiteral("Lock Session"));
+    QCOMPARE(groupOf(binds, QStringLiteral("CTRL+F9")),
+             QStringLiteral("ksmserver"));
 }
 
 #endif // BINDPEEK_WITH_KDE
