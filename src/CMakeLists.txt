@@ -51,7 +51,8 @@ add_library(bindpeek_sources STATIC
 # that asks whether it is there asks this one definition, so a build without it
 # cannot end up with the backend named somewhere and missing elsewhere.
 if(BINDPEEK_WITH_KDE)
-  target_sources(bindpeek_sources PRIVATE SourceKde.cpp)
+  # SourceKdeApp: in-app shortcuts a running KDE app exports on the bus.
+  target_sources(bindpeek_sources PRIVATE SourceKde.cpp SourceKdeApp.cpp)
   # DBus: asks the running kglobalaccel. Gui: QKeySequence turns its key
   # codes back into text.
   target_link_libraries(bindpeek_sources PRIVATE KF6::ConfigCore Qt6::DBus
