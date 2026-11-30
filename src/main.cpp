@@ -27,8 +27,6 @@
 #include <QDir>
 #include <QFileSystemWatcher>
 #include <QGuiApplication>
-#include <QLibraryInfo>
-#include <QLocale>
 #include <QLockFile>
 #include <QMargins>
 #include <QProcessEnvironment>
@@ -37,7 +35,6 @@
 #include <QQuickWindow>
 #include <QStandardPaths>
 #include <QTextStream>
-#include <QTranslator>
 
 #include <memory>
 
@@ -70,7 +67,6 @@ constexpr int kColumnGap = 2;
 constexpr char kIndent[] = "  ";
 
 // Base name of the translation catalogs (bindpeek_de.qm and friends).
-constexpr char kTranslationPrefix[] = "bindpeek";
 
 // The QML entry point, compiled into the binary as a resource.
 constexpr char kOverlayQml[] = "qrc:/qml/Overlay.qml";
@@ -572,24 +568,6 @@ int runOverlay(std::unique_ptr<Source> source, QTextStream &err) {
     return QGuiApplication::exec();
 }
 
-// Loads the catalog for the user's locale, plus Qt's own one for the strings
-// QCommandLineParser prints. A missing catalog is not an error: the source
-// strings are English and stay readable.
-void installTranslators() {
-    static QTranslator qtTranslator;
-    if (qtTranslator.load(QLocale(), QStringLiteral("qtbase"),
-                          QStringLiteral("_"),
-                          QLibraryInfo::path(QLibraryInfo::TranslationsPath))) {
-        QCoreApplication::installTranslator(&qtTranslator);
-    }
-
-    static QTranslator appTranslator;
-    if (appTranslator.load(QLocale(), QLatin1String(kTranslationPrefix),
-                           QStringLiteral("_"), QStringLiteral(":/i18n"))) {
-        QCoreApplication::installTranslator(&appTranslator);
-    }
-}
-
 } // namespace
 
 int main(int argc, char **argv) {
@@ -623,7 +601,6 @@ int main(int argc, char **argv) {
     }
 
     setApplicationIdentity();
-    installTranslators();
 
     QCommandLineParser parser;
     prepareParser(parser, applicationDescription());

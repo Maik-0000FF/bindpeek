@@ -23,7 +23,6 @@ Status: `[x]` done, `[ ]` not started, `[~]` in progress.
 - [x] Settings window preview for the keyboard arrangement (not yet seen on screen)
 - [ ] Verify app shortcuts on Dolphin, Kate, System Settings (Konsole 26.08.3
       verified)
-- [ ] Translate the new messages in `translations/bindpeek_de.ts`
 - [x] Decide on default `disclosure`: resolved by the keyboard panel, which
       shows exact matches only (the `disclosure` setting is unchanged)
 - [ ] Consider an upstream pull request for the live KDE source

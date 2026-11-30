@@ -55,7 +55,6 @@
             pkgs.cmake
             pkgs.ninja
             pkgs.pkg-config # libevdev is found through pkg-config
-            pkgs.qt6.qttools # lrelease for the translation catalogs
             pkgs.qt6.wrapQtAppsHook
           ];
           buildInputs = dependencies pkgs;

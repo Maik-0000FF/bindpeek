@@ -75,7 +75,7 @@ endif()
 # On an older Qt the second fails with a message about a target called TARGETS,
 # which says nothing about what is actually wrong. This says it.
 find_package(Qt6 6.7 REQUIRED COMPONENTS Core Gui Network Qml Quick Widgets
-                                  DBus LinguistTools)
+                                  DBus)
 
 # wlr-layer-shell binding for Qt. The overlay has to be a layer surface to get
 # exclusive keyboard focus from the compositor.
@@ -126,36 +126,6 @@ else()
 endif()
 
 add_subdirectory(src)
-
-# Translation catalogs. lupdate refreshes the .ts files from the source tree,
-# lrelease compiles them, and the .qm files are baked into the binary under the
-# resource prefix main.cpp loads from. A language is added by adding a .ts file
-# here, no code change.
-qt_add_translations(
-  TARGETS bindpeek bindpeek-editor
-  # Named explicitly, see the list in src/CMakeLists.txt: lupdate builds its
-  # project from the targets' sources, and QML is not one of them. Without this
-  # a refresh finds no qsTr() at all and marks every interface string obsolete
-  # in one go.
-  SOURCES ${BINDPEEK_QML_SOURCES}
-  TS_FILES translations/bindpeek_de.ts
-  # A string whose source is gone is dropped rather than carried along as a
-  # vanished entry. This target is the only thing that writes the catalogue, so
-  # such an entry can never come back and is only noise in the next diff.
-  #
-  # Line numbers are left out for the same reason, one step further. They said
-  # where a string stood, which moved whenever a line was inserted above it, so
-  # the gate that holds the catalogue against the source failed for changes
-  # that touched no string at all. Nothing reads them: a refresh matches on the
-  # English sentence and so does every check. The price is that Linguist can no
-  # longer jump to the place a string is written.
-  #
-  # The option has to be on every run, which holds for the same reason as the
-  # first paragraph above: nothing else writes the catalogue. lupdate offers
-  # to guess the setting from the file it is refreshing, but measured it does
-  # not, and a refresh without it writes every line number straight back.
-  LUPDATE_OPTIONS -no-obsolete -locations none
-)
 
 enable_testing()
 add_subdirectory(tests)

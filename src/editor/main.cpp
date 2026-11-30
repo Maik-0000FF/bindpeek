@@ -15,17 +15,14 @@
 #include <QCommandLineParser>
 #include <QGuiApplication>
 #include <QIcon>
-#include <QLibraryInfo>
 #include <QLocalServer>
 #include <QLocalSocket>
-#include <QLocale>
 #include <QMenu>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickWindow>
 #include <QSystemTrayIcon>
 #include <QTextStream>
-#include <QTranslator>
 
 #include <memory>
 
@@ -48,20 +45,6 @@ constexpr char kEditorQml[] = "qrc:/qml/editor/Editor.qml";
 // light on the next and Qt cannot recolour an icon by itself.
 constexpr char kTrayIconLight[] = ":/icons/logo-mark-black.svg";
 constexpr char kTrayIconDark[] = ":/icons/logo-mark-white.svg";
-constexpr char kTranslationPrefix[] = "bindpeek";
-void installTranslators() {
-    static QTranslator qtTranslator;
-    if (qtTranslator.load(QLocale(), QStringLiteral("qtbase"),
-                          QStringLiteral("_"),
-                          QLibraryInfo::path(QLibraryInfo::TranslationsPath))) {
-        QCoreApplication::installTranslator(&qtTranslator);
-    }
-    static QTranslator appTranslator;
-    if (appTranslator.load(QLocale(), QLatin1String(kTranslationPrefix),
-                           QStringLiteral("_"), QStringLiteral(":/i18n"))) {
-        QCoreApplication::installTranslator(&appTranslator);
-    }
-}
 } // namespace
 
 namespace {
@@ -147,7 +130,6 @@ int main(int argc, char **argv) {
     // Before the parser rather than after the handover, which is where this
     // stood while nothing here was ever printed: --help is a sentence and is
     // read in the language of the session.
-    installTranslators();
 
     // Read before the handover below, which looks at no argument at all. A
     // question put to this invocation is answered by this one, not by whatever

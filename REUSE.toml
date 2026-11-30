@@ -22,8 +22,3 @@ path = "assets/*.png"
 SPDX-FileCopyrightText = "2026 Maik-0000FF"
 SPDX-License-Identifier = "GPL-3.0-or-later"
 
-# Rewritten by lupdate on every run, which would drop a header each time.
-[[annotations]]
-path = "translations/*.ts"
-SPDX-FileCopyrightText = "2026 Maik-0000FF"
-SPDX-License-Identifier = "GPL-3.0-or-later"

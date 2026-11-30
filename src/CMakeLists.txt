@@ -1,11 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Maik-0000FF
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# The QML each program carries. Listed once and used twice: the resources bake
-# it into the binaries, and the translation catalogue is refreshed from the
-# same list. lupdate is fed a project built from the targets' sources, and QML
-# reaches a binary as a resource rather than as a source, so without naming it
-# here every qsTr() in the interface is invisible to it.
+# The QML each program carries, baked into the binaries as resources.
 set(BINDPEEK_OVERLAY_QML
   Overlay.qml
   KeyboardPanel.qml
@@ -31,12 +27,6 @@ set(BINDPEEK_EDITOR_QML
   PanelBody.qml
   Theme.qml
 )
-
-# The union, absolute, for the translations call in the parent directory.
-set(_bindpeek_qml ${BINDPEEK_OVERLAY_QML} ${BINDPEEK_EDITOR_QML})
-list(REMOVE_DUPLICATES _bindpeek_qml)
-list(TRANSFORM _bindpeek_qml PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/")
-set(BINDPEEK_QML_SOURCES ${_bindpeek_qml} PARENT_SCOPE)
 
 # The backends live in a library of their own, so the tests can exercise them
 # without a window and without a running session.

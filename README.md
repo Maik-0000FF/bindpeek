@@ -58,7 +58,6 @@ shortcut still fires when you complete it.
 - A settings window with a live preview of the real panel, and a tray icon that
   switches the panel on and off
 - Prints the same list as plain text in the terminal: `bindpeek --list`
-- German and English
 
 <!-- environments:end -->
 
